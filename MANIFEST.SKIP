@@ -36,6 +36,7 @@ MYMETA\.yml
 ^PDL-Parallel-MPI
 ^benchmarks/results
 ^benchmarks/.*\.output
+^benchmarks/out$
 docs/.*
 ^MPI\.c$
 
