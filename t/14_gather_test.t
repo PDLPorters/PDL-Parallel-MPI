@@ -1,3 +1,5 @@
+use strict;
+use warnings;
 
 print "1..2\n" if not @ARGV;
 use PDL;

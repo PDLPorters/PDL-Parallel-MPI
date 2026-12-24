@@ -1,3 +1,5 @@
+use strict;
+use warnings;
 
 BEGIN { 
 	unless (@ARGV) {

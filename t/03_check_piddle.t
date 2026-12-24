@@ -1,3 +1,5 @@
+use strict;
+use warnings;
 BEGIN {print "1..2\n"; }
 use PDL;
 use PDL::Parallel::MPI;

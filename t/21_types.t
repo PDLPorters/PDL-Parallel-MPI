@@ -1,3 +1,5 @@
+use strict;
+use warnings;
 
 use PDL;
 use PDL::Parallel::MPI;
