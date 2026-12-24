@@ -1,4 +1,3 @@
-#!/usr/bin/perl -w -I/accounts/darin/current/blib/arch -I/accounts/darin/current/blib/lib
 
 print "1..1\n" if not @ARGV;
 use PDL;

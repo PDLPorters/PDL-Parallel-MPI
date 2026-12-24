@@ -1,4 +1,3 @@
-#!/usr/bin/perl -w -I/accounts/darin/current/blib/arch -I/accounts/darin/current/blib/lib
 	use PDL;
 	use PDL::Parallel::MPI;
 	mpirun(2);

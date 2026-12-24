@@ -1,13 +1,13 @@
-#!/usr/bin/perl -w -I/accounts/darin/current/blib/arch -I/accounts/darin/current/blib/lib
-use PDL;
 use strict;
+use warnings;
+use PDL;
 
 sub PDL::ss {
 	my $piddle= shift;
 	sum(($piddle - $piddle->avg) **2);
 }
-sub lm 
-{
+
+sub lm {
 	use PDL::Slatec;
 	my ($X,$Y) = @_;
 	my $gram = $X->transpose x $X;
@@ -38,8 +38,7 @@ sub lm
 	}
 }
 
-sub adj
-{
+sub adj {
 	my @input = map {PDL::Core::topdl($_)} @_;
 	my $rows = max pdl map {$_->getdim(1)} @input;
 	my $cols = sum pdl map {$_->getdim(0)} @input;
@@ -55,8 +54,7 @@ sub adj
 	return $output;
 }
 
-sub PDL::put 
-{
+sub PDL::put {
 	@_ == 2 or die;
 	my $piddle =shift;
 
@@ -82,8 +80,7 @@ sub PDL::put
 
 }
 
-sub get
-{
+sub get {
 	if (ref $_[0] eq 'GLOB') 
 	{
 		my $fh= shift;
@@ -107,12 +104,12 @@ sub get
 	
 }
 
-sub get_many
-{
+sub get_many {
 	@_ == 1 or die;
 	open INPUT,(shift);
 	push @_, get(\*INPUT) until eof(INPUT);
 	close INPUT;
 	return @_;
 }
+
 1;

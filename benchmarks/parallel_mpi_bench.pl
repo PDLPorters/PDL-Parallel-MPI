@@ -1,4 +1,3 @@
-#!/usr/bin/perl -w -I/accounts/darin/current/blib/arch -I/accounts/darin/current/blib/lib
 use Parallel::MPI qw(:all);
 use PDL;
 $how_many=18;

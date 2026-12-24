@@ -1,4 +1,3 @@
-#!/usr/bin/perl -w -I/accounts/darin/current/blib/arch -I/accounts/darin/current/blib/lib
 BEGIN {print "1..2\n"; }
 use PDL;
 use PDL::Parallel::MPI;
