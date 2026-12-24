@@ -1,16 +1,16 @@
-Changes
-MANIFEST
-MANIFEST.SKIP
-MPI.pm
-MPI.xs
-Makefile.PL
 benchmarks/move_time.pl
 benchmarks/parallel_mpi_bench.pl
 benchmarks/process_results.pl
 benchmarks/run_benchmark.pl
 benchmarks/send_receive.c
 benchmarks/utils.pm
+Changes
+Makefile.PL
+MANIFEST			This list of files
+MANIFEST.SKIP
 mpi.h
+MPI.pm
+MPI.xs
 ppport.h
 t/00_synopsis.t
 t/02_mpi_test.t
