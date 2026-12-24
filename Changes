@@ -1,5 +1,6 @@
 - build modernisation
 - now probes for OpenMPI and MPICH using pkg-config
+- removed check_piddle because $pdl->dump exists and doesn't assume double
 
 0.02 2002-05-23
 - first CPAN release

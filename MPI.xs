@@ -94,20 +94,6 @@ get_rank(MPI_Comm comm = MPI_COMM_WORLD)
         RETVAL
 
 void
-check_piddle(SV *sv)
-	PREINIT:
-		pdl * piddle;
-		double * the_data;
-		int i;
-	CODE:
-   		/* XXX this mostly for debugging */
-		piddle = (pdl *) SvIV(sv);
-		the_data = (double *) piddle->data;
-		PDL_CHKMAGIC(piddle);
-		for (i=0;i<piddle->nvals;i++)
-			fprintf(stdout, "dim0 = %i piddle(%i) = %f\n",piddle->dims[0],i,the_data[i]);
-
-void
 send_test(double d, int dest)
 	PREINIT:
 		int retval;
