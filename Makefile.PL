@@ -1,13 +1,19 @@
+use strict;
+use warnings;
 use ExtUtils::MakeMaker;
-$MPIDIR = "/usr/local/mpich/include";
-foreach (qw(/usr/mpich/include /usr/local/mpich/include
-	    /usr/include/mpi /usr/local/include/mpi
-	    /usr/lib/mpich/include /usr/local/lib/mpich/include))
-{
-    if(-e "$_/mpi.h") { $MPIDIR = $_; last }
-}
-
 use PDL::Core::Dev;
+
+my $MPIDIR;
+my @tries = qw(/usr/mpich/include /usr/local/mpich/include
+	    /usr/include/mpi /usr/local/include/mpi
+	    /usr/lib/mpich/include /usr/local/lib/mpich/include);
+foreach (@tries) {
+    next if !-e "$_/mpi.h";
+    $MPIDIR = $_;
+    last;
+}
+die "Couldn't find mpi.h, tried (@tries)";
+
 WriteMakefile(
     'NAME'	=> 'PDL::Parallel::MPI',
     'VERSION_FROM' => 'MPI.pm',
