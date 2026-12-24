@@ -40,6 +40,7 @@ die "MPI not found via pkg-config. Errors were (@errors)\n" unless $libs;
 WriteMakefile(
   NAME => 'PDL::Parallel::MPI',
   VERSION_FROM => 'MPI.pm',
+  ABSTRACT_FROM => 'MPI.pm',
   LD => 'mpicc',
   CC => 'mpicc',
   LIBS => [$libs],

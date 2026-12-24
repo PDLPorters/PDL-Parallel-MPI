@@ -2,24 +2,21 @@ package PDL::Parallel::MPI;
 
 =head1 NAME
 
-PDL::Parallel::MPI 
-
-Routines to allow PDL objects to be moved around on
-parallel systems using the MPI library.
+PDL::Parallel::MPI - move PDL objects around parallel systems with the MPI library
 
 =head1 SYNOPSIS
 
-	use PDL;
-	use PDL::Parallel::MPI;
-	mpirun(2);
+  use PDL;
+  use PDL::Parallel::MPI;
+  mpirun(2);
 
-	MPI_Init();
-	$rank = get_rank();
-	$a=$rank * ones(2);
-	print "my rank is $rank and \$a is $a\n";
-	$a->move( 1 => 0);
-	print "my rank is $rank and \$a is $a\n";
-	MPI_Finalize();
+  MPI_Init();
+  $rank = get_rank();
+  $a=$rank * ones(2);
+  print "my rank is $rank and \$a is $a\n";
+  $a->move( 1 => 0);
+  print "my rank is $rank and \$a is $a\n";
+  MPI_Finalize();
 
 =head1 MPI STANDARD CALLS
 
