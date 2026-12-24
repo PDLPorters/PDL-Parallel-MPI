@@ -3,25 +3,48 @@ use warnings;
 use ExtUtils::MakeMaker;
 use PDL::Core::Dev;
 
-my $MPIDIR;
-my @tries = qw(/usr/mpich/include /usr/local/mpich/include
-	    /usr/include/mpi /usr/local/include/mpi
-	    /usr/lib/mpich/include /usr/local/lib/mpich/include);
-foreach (@tries) {
-    next if !-e "$_/mpi.h";
-    $MPIDIR = $_;
+my @pkgs = qw(ompi-c mpich mpi-c mpi);
+
+my $devnull = $^O eq 'MSWin32' ? 'NUL' : '/dev/null';
+my @errors;
+*pkg_run = (
+  `pkg-config --version 2>$devnull` ? sub {
+    my ($pkg, $mode) = @_;
+    chomp(my $out = `pkg-config --$mode $pkg 2>$devnull`);
+    push(@errors, "'pkg-config $pkg' returned $?"), return if $?;
+    $? ? () : $out;
+  } :
+  eval { require PkgConfig; 1 } ? sub {
+    my ($pkg, $mode) = @_;
+    my $o = PkgConfig->find($pkg);
+    push(@errors, $o->errmsg), return if $o->errmsg;
+    $mode eq 'cflags' ? scalar $o->get_cflags : scalar $o->get_ldflags;
+  } :
+  eval { require ExtUtils::PkgConfig; 1 } ? sub {
+    my ($pkg, $mode) = @_;
+    my %i = eval { ExtUtils::PkgConfig->find($pkg) };
+    push(@errors, $@), return if $@;
+    !%i ? () : $i{$mode};
+  } :
+  ()
+) || die "No pkg-config backend available\n";
+
+my ($inc, $libs);
+for (@pkgs) {
+    $libs = pkg_run($_, 'libs') or next;
+    $inc  = pkg_run($_, 'cflags');
     last;
 }
-die "Couldn't find mpi.h, tried (@tries)";
+die "MPI not found via pkg-config. Errors were (@errors)\n" unless $libs;
 
 WriteMakefile(
   NAME => 'PDL::Parallel::MPI',
   VERSION_FROM => 'MPI.pm',
   LD => 'mpicc',
   CC => 'mpicc',
-  LIBS => [''],
+  LIBS => [$libs],
   DEFINE => '-DFLOAT_HACK',
-  INC => PDL_INCLUDE()." -I$MPIDIR",
+  INC => PDL_INCLUDE()." $inc",
   dist => { COMPRESS => 'gzip -9 -f', SUFFIX => 'gz' },
   clean => { FILES => 't/*.pl PI[0-9][0-9][0-9]*'}
 );

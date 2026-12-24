@@ -1,4 +1,5 @@
 - build modernisation
+- now probes for OpenMPI and MPICH using pkg-config
 
 0.02 2002-05-23
 - first CPAN release
