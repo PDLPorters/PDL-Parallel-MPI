@@ -13,7 +13,6 @@ benchmarks/utils.pm
 mpi.h
 ppport.h
 t/00_synopsis.t
-t/01_load.t
 t/02_mpi_test.t
 t/03_check_piddle.t
 t/04_check_mpi.t
