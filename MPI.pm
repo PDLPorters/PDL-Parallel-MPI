@@ -86,16 +86,14 @@ Optional communicator argument.
 	# usage
 	comm_size($comm);  # comm is optional and defaults to MPI_COMM_WORLD
 
-
 =cut
 
-require AutoLoader;
 require Exporter;
 require DynaLoader;
 @ISA = qw(Exporter DynaLoader);
 use strict;
 use Carp;
-use vars qw($VERSION @ISA %EXPORT_TAGS @EXPORT_OK $AUTOLOAD
+use vars qw($VERSION @ISA %EXPORT_TAGS @EXPORT_OK
 	    $errno $errstr $exceptions @EXPORT);
 	
 
@@ -911,44 +909,11 @@ my @funcs =     qw(&MPI_Send &MPI_Recv &MPI_Barrier &MPI_Bcast &MPI_Comm_size
 	scan
 	/);
 
-
-sub AUTOLOAD {
-    # This AUTOLOAD is used to 'autoload' constants from the constant()
-    # XS function.  If a constant is not found then control is passed
-    # to the AUTOLOAD in AutoLoader.
-
-    my $constname;
-    ($constname = $AUTOLOAD) =~ s/.*:://;
-    my $val = constant($constname, @_ ? $_[0] : 0);
-
-    if ($! != 0) {
-	if ($! =~ /Invalid/) {
-	    $AutoLoader::AUTOLOAD = $AUTOLOAD;
-	    goto &AutoLoader::AUTOLOAD;
-	}
-	else {
-	    croak "Your vendor has not defined MPI constant $constname";
-	}
-    }
-
-    # some constants need to be blessed references to allow type checking.
-    if ($constants{$constname} ne "undef") {
-	eval "sub $constname {  my \$v = $val; my \$v2 = \\\$v; bless \$v2, \"$constants{$constname}\"; }";	
-    } else {
-	eval "sub $AUTOLOAD { $val }";
-    }
-    goto &$AUTOLOAD;
-}
-
-
 # Preloaded methods go here.
 
-# Autoload methods go after =cut, and are processed by the autosplit program.
-
 1;
+
 __END__
-
-
 
 =head1 WARNINGS
 
@@ -1020,5 +985,3 @@ http://www.mpi-forum.org/
 
 This module is free software.
 It may be modified and/or redistributed under the same terms as perl itself.
-
-=cut
