@@ -90,37 +90,6 @@ get_rank(MPI_Comm comm = MPI_COMM_WORLD)
         RETVAL
 
 void
-send_test(double d, int dest)
-	PREINIT:
-		int retval;
-		int tag = 0;
-		int flag;
-	CODE:
-        MPIpm_errhandler("MPI_Initialized",  MPI_Initialized(&flag));
-		if (! flag) { croak("send_test: MPI not initialized !\n"); }
-		else { fprintf(stdout, "intalized ok from inside MPI.xs -- send_test\n"); }
-		retval = MPI_Send(&d,1,MPI_DOUBLE,dest,tag,MPI_COMM_WORLD);
-		MPIpm_errhandler("send_test",retval);
-
-double
-receive_test(int source)
-	PREINIT:
-		double d;
-		int retval;
-		int tag = 0;
-		int flag;
-	CODE:
-        MPIpm_errhandler("MPI_Initialized",  MPI_Initialized(&flag));
-		if (! flag) { croak("receive_test: MPI not initialized !\n"); }
-		else { fprintf(stdout, "intalized ok from inside MPI.xs -- receive_test\n"); }
-		retval =
-		MPI_Recv(&d,1, MPI_DOUBLE,source,tag,MPI_COMM_WORLD,&global_status);
-		MPIpm_errhandler("receive_test",retval);
-		RETVAL = d;
-	OUTPUT:
-		RETVAL
-
-void
 xs_send(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
 		pdl *piddle;

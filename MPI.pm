@@ -823,7 +823,7 @@ sub PDL::gather
 	my $piddle=shift;
 	gather(source => $piddle, @_);
 }
-	
+
 my %constants = qw(MPI_2COMPLEX            MPI_Datatype
 		   MPI_2DOUBLE_COMPLEX     MPI_Datatype
 		   MPI_2DOUBLE_PRECISION   MPI_Datatype
@@ -889,8 +889,6 @@ my @funcs =     qw(&MPI_Send &MPI_Recv &MPI_Barrier &MPI_Bcast &MPI_Comm_size
 	@funcs,
 	qw/
 	reduce
-	send_test
-	receive_test
 	send
 	receive
 	get_status
