@@ -490,7 +490,7 @@ int arg;
   return 0;
 }
 
-int MPIpm_bufsize(MPI_Datatype datatype, SV* scalar, int count) {
+int MPIpm_bufsize(MPI_Datatype datatype, int count) {
   switch (datatype) {
 
   case MPI_INT:

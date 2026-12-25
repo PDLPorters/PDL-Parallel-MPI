@@ -666,7 +666,7 @@ MPI_Send(ref, count, datatype, dest, tag, comm)
 	count = 1;
         if (datatype == MPI_CHAR)
 	    count = (SvCUR(SvRV(ref)) + 1) * sizeof(char);
-	buf = (void*) malloc(MPIpm_bufsize(datatype,SvRV(ref),count));
+	buf = (void*) malloc(MPIpm_bufsize(datatype,count));
 	MPIpm_packscalar(buf,SvRV(ref),datatype);
 
 	ret = MPI_Send(buf,count,datatype,dest,tag,comm);
@@ -738,7 +738,7 @@ MPI_Recv(ref, count, datatype, source, tag, comm)
 	    XPUSHs(sv_2mortal(newSViv(status.MPI_TAG)));
 	    XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
 	} else {
-	  buf = (void*) malloc(MPIpm_bufsize(datatype,NULL,count));
+	  buf = (void*) malloc(MPIpm_bufsize(datatype,count));
 
 	  ret = MPI_Recv(buf,count,datatype,source,tag,comm,&status);
 
@@ -784,7 +784,7 @@ MPI_Bcast(ref, count, datatype, root, comm=MPI_COMM_WORLD)
 	    if(rank == root)
 		MPIpm_packarray(&buf, array, datatype, count);
 	    else
-		buf = (void*) malloc(MPIpm_bufsize(datatype,SvRV(ref),count));
+		buf = (void*) malloc(MPIpm_bufsize(datatype,count));
 
 	    ret = MPI_Bcast(buf,count,datatype,root,comm);
 	    if(rank != root)
@@ -794,7 +794,7 @@ MPI_Bcast(ref, count, datatype, root, comm=MPI_COMM_WORLD)
 	    croak("MPI_Bcast: Arrays are not implemented yet.\n");
 #endif
 	} else {
-	    buf = (void*) malloc(MPIpm_bufsize(datatype,SvRV(ref),count));
+	    buf = (void*) malloc(MPIpm_bufsize(datatype,count));
 	    MPIpm_packscalar(buf,SvRV(ref),datatype);
 
 	    ret = MPI_Bcast(buf,count,datatype,root,comm);
@@ -852,8 +852,8 @@ MPI_Reduce(sendref, recvref, count, datatype, op, root, comm)
             SvTYPE(SvRV(recvref)) == SVt_PVAV) {
 	  croak("MPI_Reduce: Arrays are not yet implemented");
 	} else {
-	  sendbuf = (void*)malloc(MPIpm_bufsize(datatype,SvRV(sendref),count));
-	  recvbuf = (void*)malloc(MPIpm_bufsize(datatype,SvRV(recvref),count));
+	  sendbuf = (void*)malloc(MPIpm_bufsize(datatype,count));
+	  recvbuf = (void*)malloc(MPIpm_bufsize(datatype,count));
 	  MPIpm_packscalar(sendbuf,SvRV(sendref),datatype);
 
 	  ret = MPI_Reduce(sendbuf,recvbuf,count,datatype,op,root,comm);
@@ -884,8 +884,8 @@ MPI_Allreduce(sendref, recvref, count, datatype, op, comm)
             SvTYPE(SvRV(recvref)) == SVt_PVAV) {
 	  croak("MPI_Allreduce: Arrays are not yet implemented");
 	} else {
-	  sendbuf = (void*)malloc(MPIpm_bufsize(datatype,SvRV(sendref),count));
-	  recvbuf = (void*)malloc(MPIpm_bufsize(datatype,SvRV(recvref),count));
+	  sendbuf = (void*)malloc(MPIpm_bufsize(datatype,count));
+	  recvbuf = (void*)malloc(MPIpm_bufsize(datatype,count));
 	  MPIpm_packscalar(sendbuf,SvRV(sendref),datatype);
 
 	  ret = MPI_Allreduce(sendbuf,recvbuf,count,datatype,op,comm);
@@ -920,7 +920,7 @@ MPI_Scatter(sendref, sendcnt, sendtype, recvref, recvcnt, recvtype, root, comm)
             MPI_Comm_rank(comm, &rank);
             if(rank == root)
 		len = MPIpm_packarray(&sendbuf, (AV*)SvRV(sendref), sendtype,0);
-	    recvbuf = (void*) malloc(MPIpm_bufsize(recvtype,(SV*)SvRV(sendref),recvcnt));
+	    recvbuf = (void*) malloc(MPIpm_bufsize(recvtype,recvcnt));
 	    ret = MPI_Scatter(sendbuf,sendcnt,sendtype,recvbuf,recvcnt,recvtype,root,comm);
 	    if(SvTYPE(SvRV(recvref)) == SVt_PVAV) {
 		AV *recv = (AV*) SvRV(recvref);
@@ -931,8 +931,8 @@ MPI_Scatter(sendref, sendcnt, sendtype, recvref, recvcnt, recvtype, root, comm)
             }
 	    MPIpm_errhandler("MPI_Scatter",ret);
 	} else {
-	  sendbuf = (void*)calloc(MPIpm_bufsize(sendtype,SvRV(sendref),sendcnt)+1,1);
-	  recvbuf = (void*)calloc(MPIpm_bufsize(recvtype,SvRV(recvref),recvcnt)+1,1);
+	  sendbuf = (void*)calloc(MPIpm_bufsize(sendtype,sendcnt)+1,1);
+	  recvbuf = (void*)calloc(MPIpm_bufsize(recvtype,recvcnt)+1,1);
 	  MPIpm_packscalar(sendbuf,SvRV(sendref),sendtype);
 
 	  ret = MPI_Scatter(sendbuf,sendcnt,sendtype,recvbuf,recvcnt,recvtype,root,comm);
@@ -967,8 +967,8 @@ MPI_Gather(sendref, sendcnt, sendtype, recvref, recvcnt, recvtype, root, comm)
 	{
 	    croak("MPI_Gather: Arrays are not implemented yet.");
 	} else {
-	  sendbuf = (void*)malloc(MPIpm_bufsize(sendtype,SvRV(sendref),sendcnt));
-	  recvbuf = (void*)malloc(MPIpm_bufsize(recvtype,SvRV(recvref),recvcnt));
+	  sendbuf = (void*)malloc(MPIpm_bufsize(sendtype,sendcnt));
+	  recvbuf = (void*)malloc(MPIpm_bufsize(recvtype,recvcnt));
 	  MPIpm_packscalar(sendbuf,SvRV(sendref),sendtype);
 
 	  ret = MPI_Gather(sendbuf,sendcnt,sendtype,recvbuf,recvcnt,recvtype,root,comm);
@@ -1005,7 +1005,7 @@ MPI_Sendrecv(sendref, sendcount, sendtype, dest, sendtag, recvref, recvcount, re
 	{
             AV* array = (AV*) SvRV(recvref);
 	    int len;
-	    recvbuf = malloc(MPIpm_bufsize(recvtype, SvRV(recvref), recvcount));
+	    recvbuf = malloc(MPIpm_bufsize(recvtype, recvcount));
 	    len = MPIpm_packarray(&sendbuf, (AV*)SvRV(sendref), sendtype, sendcount);
 	    ret = MPI_Sendrecv(sendbuf, sendcount, sendtype, dest, sendtag,
                                recvbuf, recvcount, recvtype, source, recvtag,
@@ -1014,8 +1014,8 @@ MPI_Sendrecv(sendref, sendcount, sendtype, dest, sendtag, recvref, recvcount, re
 	    MPIpm_unpackarray(recvbuf,&array,recvtype,recvcount);
 	    MPIpm_errhandler("MPI_Sendrecv",ret);
 	} else {
-	  sendbuf = (void*)malloc(MPIpm_bufsize(sendtype,SvRV(sendref),sendcount));
-	  recvbuf = (void*)malloc(MPIpm_bufsize(recvtype,SvRV(recvref),recvcount));
+	  sendbuf = (void*)malloc(MPIpm_bufsize(sendtype,sendcount));
+	  recvbuf = (void*)malloc(MPIpm_bufsize(recvtype,recvcount));
 	  MPIpm_packscalar(sendbuf,SvRV(sendref),sendtype);
           MPIpm_packscalar(recvbuf,SvRV(recvref),recvtype);
 	
