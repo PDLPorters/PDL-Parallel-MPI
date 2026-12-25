@@ -1,13 +1,13 @@
-/* 
+/*
 	This file used to generate backend for PDL::Parallel::MPI.
 
-	Much of this code is copied from or based off of 
+	Much of this code is copied from or based off of
 	the perl module Parallel::MPI-0.03 by Josh Wilmes
 	and Chris Stevens.  Used with permission.
 
 	This file also borrows heavily from perl::PDL::CallExt.xs.
 
-	Everything else: 
+	Everything else:
 		Darin McGill
 		darin@uclink4.berkeley.edu
 		4/21/2002
@@ -42,29 +42,29 @@ SV* CoreSV;       /* Get's pointer to perl var holding core structure */
 
 MPI_Status global_status;
 
-MPI_Op opmap(char * op) 
+MPI_Op opmap(char * op)
 {
 
-	if (! strcmp(op,"+"))	return MPI_SUM; 
+	if (! strcmp(op,"+"))	return MPI_SUM;
 	if (! strcmp(op,"*"))	return MPI_PROD;
 
 	if (! strcmp(op,"max"))	return MPI_MAX;
 	if (! strcmp(op,"min"))	return MPI_MIN;
 
-	if (! strcmp(op,"&"))	return MPI_BAND; 
-	if (! strcmp(op,"|"))	return MPI_BOR; 
-	if (! strcmp(op,"^"))	return MPI_BXOR; 
+	if (! strcmp(op,"&"))	return MPI_BAND;
+	if (! strcmp(op,"|"))	return MPI_BOR;
+	if (! strcmp(op,"^"))	return MPI_BXOR;
 
-	if (! strcmp(op,"and"))	return MPI_LAND; 
-	if (! strcmp(op,"or"))	return MPI_LOR; 
-	if (! strcmp(op,"xor"))	return MPI_LXOR; 
+	if (! strcmp(op,"and"))	return MPI_LAND;
+	if (! strcmp(op,"or"))	return MPI_LOR;
+	if (! strcmp(op,"xor"))	return MPI_LXOR;
 	else croak("\nPDL::Parallel::MPI - \nOperator to opmap not recognized!\n");
 }
 
 MPI_Datatype pdl_mpi_typemap(int pdl_datatype)
 {
 	/*enum pdl_datatypes { PDL_B, PDL_S, PDL_US, PDL_L, PDL_F, PDL_D };*/
-	switch (pdl_datatype) 
+	switch (pdl_datatype)
 	{
 		case PDL_B: return MPI_BYTE;
 		case PDL_S: return MPI_SHORT;
@@ -117,7 +117,7 @@ receive_test(int source)
         MPIpm_errhandler("MPI_Initialized",  MPI_Initialized(&flag));
 		if (! flag) { croak("receive_test: MPI not initialized !\n"); }
 		else { fprintf(stdout, "intalized ok from inside MPI.xs -- receive_test\n"); }
-		retval = 
+		retval =
 		MPI_Recv(&d,1, MPI_DOUBLE,source,tag,MPI_COMM_WORLD,&global_status);
 		MPIpm_errhandler("receive_test",retval);
 		RETVAL = d;
@@ -127,7 +127,7 @@ receive_test(int source)
 void
 xs_send(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl *piddle; 
+		pdl *piddle;
 		double * the_data;
 		int retval;
 	CODE:
@@ -140,17 +140,17 @@ xs_send(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 void
 xs_receive(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl *piddle; 
+		pdl *piddle;
 		double * the_data;
 		int retval;
 	CODE:
 		piddle = (pdl *) SvIV(sv);
 		PDL_CHKMAGIC(piddle);
 		the_data = (double *) piddle->data;
-		retval = 
+		retval =
 		MPI_Recv(the_data,piddle->nvals, pdl_mpi_typemap(piddle->datatype),
 				source,tag,comm,&global_status);
-		MPIpm_errhandler("&PDL::Parallel::MPI::receive",retval); 
+		MPIpm_errhandler("&PDL::Parallel::MPI::receive",retval);
 
 void
 get_status_list()
@@ -165,22 +165,22 @@ get_status_list()
 void
 xs_broadcast(SV * sv,int root=0, MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
-		pdl *piddle; 
+		pdl *piddle;
 		double * the_data;
 		int retval;
 	CODE:
 		piddle = (pdl *) SvIV(sv);
 		PDL_CHKMAGIC(piddle);
 		the_data = (double *) piddle->data;
-		retval = 
+		retval =
 		MPI_Bcast(the_data,piddle->nvals, pdl_mpi_typemap(piddle->datatype),root,comm);
-		MPIpm_errhandler("&PDL::Parallel::MPI::broadcast",retval); 
+		MPIpm_errhandler("&PDL::Parallel::MPI::broadcast",retval);
 
-void 
+void
 xs_scatter(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
 		int rank;
-		pdl * source_piddle; 
+		pdl * source_piddle;
 		pdl * dest_piddle;
 		int err_code;
 		void * source_data;
@@ -211,11 +211,11 @@ xs_scatter(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WO
 				root, comm);
 		MPIpm_errhandler("scatter-MPI_Scatter", err_code);
 
-void 
+void
 xs_gather(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
 		int rank;
-		pdl * source_piddle; 
+		pdl * source_piddle;
 		pdl * dest_piddle;
 		int err_code;
 		void * dest_data;
@@ -244,10 +244,10 @@ xs_gather(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WOR
 		MPIpm_errhandler("gather-MPI_Gather", err_code);
 
 
-void 
+void
 xs_allgather(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
-		pdl * source_piddle; 
+		pdl * source_piddle;
 		pdl * dest_piddle;
 		int err_code;
 	CODE:	
@@ -264,11 +264,11 @@ xs_allgather(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
 			 comm);
 		MPIpm_errhandler("gather-MPI_Gather", err_code);
 
-void 
+void
 xs_alltoall(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
-		pdl * source_piddle; 
-		pdl * dest_piddle; 
+		pdl * source_piddle;
+		pdl * dest_piddle;
 		int err_code;
 		int comm_size;
 		int send_count, recv_count;
@@ -292,11 +292,11 @@ xs_alltoall(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
 		MPIpm_errhandler("alltoall-MPI_Alltoall", err_code);
 
 
-void 
+void
 xs_reduce(SV * source_sv, SV * dest_sv, char * op="+", int root=0,  MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl * source_piddle; 
-		pdl * dest_piddle; 
+		pdl * source_piddle;
+		pdl * dest_piddle;
 		int err_code;
 		int rank;
 		void * dest_data;
@@ -314,20 +314,20 @@ xs_reduce(SV * source_sv, SV * dest_sv, char * op="+", int root=0,  MPI_Comm com
 
 
 		err_code = MPI_Reduce(
-			 source_piddle->data, 
-			 dest_data,   
-			 source_piddle->nvals, 
+			 source_piddle->data,
+			 dest_data,
+			 source_piddle->nvals,
 			 pdl_mpi_typemap(source_piddle->datatype),
-			 opmap(op), 
+			 opmap(op),
 			 root, comm);
 		MPIpm_errhandler("alltoall-MPI_Alltoall", err_code);
 
 
-void 
+void
 xs_allreduce(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl * source_piddle; 
-		pdl * dest_piddle; 
+		pdl * source_piddle;
+		pdl * dest_piddle;
 		int err_code;
 	CODE:	
 		source_piddle = (pdl *) SvIV(source_sv);
@@ -338,19 +338,19 @@ xs_allreduce(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_COM
 
 
 		err_code = MPI_Allreduce(
-			 source_piddle->data, 
-			 dest_piddle->data,   
-			 source_piddle->nvals, 
+			 source_piddle->data,
+			 dest_piddle->data,
+			 source_piddle->nvals,
 			 pdl_mpi_typemap(source_piddle->datatype),
-			 opmap(op), 
+			 opmap(op),
 			 comm);
 		MPIpm_errhandler("alltoall-MPI_Alltoall", err_code);
 
-void 
+void
 xs_scan(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl * source_piddle; 
-		pdl * dest_piddle; 
+		pdl * source_piddle;
+		pdl * dest_piddle;
 		int err_code;
 	CODE:	
 		source_piddle = (pdl *) SvIV(source_sv);
@@ -361,15 +361,15 @@ xs_scan(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_COMM_WOR
 
 
 		err_code = MPI_Scan(
-			 source_piddle->data, 
-			 dest_piddle->data,   
-			 source_piddle->nvals, 
+			 source_piddle->data,
+			 dest_piddle->data,
+			 source_piddle->nvals,
 			 pdl_mpi_typemap(source_piddle->datatype),
-			 opmap(op), 
+			 opmap(op),
 			 comm);
 		MPIpm_errhandler("alltoall-MPI_Alltoall", err_code);
 
-int 
+int
 xs_nvals(SV * sv)
 	PREINIT:
 		pdl * piddle;
@@ -380,11 +380,11 @@ xs_nvals(SV * sv)
 	OUTPUT:
 		RETVAL
 		
-void 
+void
 xs_reduce_scatter(SV * source_sv, SV * dest_sv, SV * recv_count_sv, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl * source_piddle; 
-		pdl * dest_piddle; 
+		pdl * source_piddle;
+		pdl * dest_piddle;
 		pdl * recv_count_piddle;
 		int err_code;
 	CODE:	
@@ -400,11 +400,11 @@ xs_reduce_scatter(SV * source_sv, SV * dest_sv, SV * recv_count_sv, char * op="+
 		if (recv_count_piddle->datatype != PDL_L) croak("recv_count must be of type PDL_L\n");
 
 		err_code = MPI_Reduce_scatter(
-			 source_piddle->data, 
-			 dest_piddle->data,   
-			 recv_count_piddle->data, 
+			 source_piddle->data,
+			 dest_piddle->data,
+			 recv_count_piddle->data,
 			 pdl_mpi_typemap(source_piddle->datatype),
-			 opmap(op), 
+			 opmap(op),
 			 comm);
 		MPIpm_errhandler("PDL::Parallel::MPI::reduce_scatter", err_code);
 
@@ -421,11 +421,11 @@ comm_size(MPI_Comm comm=MPI_COMM_WORLD)
 void *
 xs_send_nonblocking(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl *piddle; 
+		pdl *piddle;
 		int err_code;
 		MPI_Request * request;
 	CODE:
-		piddle = (pdl *) SvIV(sv); 
+		piddle = (pdl *) SvIV(sv);
 		PDL_CHKMAGIC(piddle);
 
 		request = malloc(sizeof (MPI_Request));
@@ -440,11 +440,11 @@ xs_send_nonblocking(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 void *
 xs_receive_nonblocking(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl *piddle; 
+		pdl *piddle;
 		int retval;
 		MPI_Request * request;
 	CODE:
-		piddle = (pdl *) SvIV(sv); 
+		piddle = (pdl *) SvIV(sv);
 		PDL_CHKMAGIC(piddle);
 
 		request = malloc(sizeof (MPI_Request));
@@ -456,13 +456,13 @@ xs_receive_nonblocking(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	OUTPUT:
 		RETVAL
 
-void 
+void
 request_wait(void * request)
 	CODE:
 		MPIpm_errhandler("request_wait",
 			MPI_Wait(  (MPI_Request *)  request,&global_status));
 
-int 
+int
 request_test(void * request)
 	CODE:
 		MPIpm_errhandler("request_test",
@@ -518,17 +518,14 @@ MPI_Init()
         args_av = perl_get_av("main::ARGV", TRUE);
 	if(args_av == NULL)
 	    croak("Parallel::MPI: $ARGV not set. Oops");
-
         /* Get $0 */
         argv0 = perl_get_sv("main::0", FALSE);
 	if(argv0 == NULL)
 	    croak("Parallel::MPI: $0 not set. Oops");
-
         /* We can't run MPI from a -e or a - script. */
 	if(!strncmp(SvPV(argv0, PL_na), "-", 1) ||
            !strncmp(SvPV(argv0, PL_na), "-e", 2))
 	    croak("Parallel::MPI: Cannot use MPI with command line script");
- 
 	/* debug */
 #ifdef ARGV_DEBUG
 	printf("[%d] av_len=%d\n",getpid(),av_len(args_av));
@@ -537,7 +534,6 @@ MPI_Init()
 	    printf("[%d] $ARGV[%d]=%s\n",getpid(),i,SvPV(*sv_tmp, PL_na));
 	}
 #endif
- 
         /* argc = $#ARGV+1  +1 for argv[0] */
 	argc = av_len(args_av)+2;
 	if (argc == 1) {
@@ -545,7 +541,6 @@ MPI_Init()
 	} else {
             /* build up argv by setting argv[0] from $0
 	       and the rest from @ARGV
-
                We add an extra NULL to prevent a coredump
                during global destruction
 	    */
@@ -561,27 +556,22 @@ MPI_Init()
             }
             argv[argc] = NULL; /* prevents coredumps */
 	}
-
 	/* debug */
 #ifdef ARGV_DEBUG
 	printf("[%d] argc=%d\n",getpid(),argc);
  	for (i=0;i<argc;i++)
 	    printf("[%d] argv[%d]=%s\n",getpid(),i,argv[i]);
 #endif
-        
         /* Call the actual function */
 	MPIpm_errhandler("MPI_Init",MPI_Init(&argc, &argv));
-
         /* Allow later MPI funcs to return to our error handler */
 	MPI_Errhandler_set(MPI_COMM_WORLD, MPI_ERRORS_RETURN);
-
 	/* debug */
 #ifdef ARGV_DEBUG
 	printf("[%d] argc=%d\n",getpid(),argc);
  	for (i=0;i<argc;i++)
 	    printf("[%d] argv[%d]=%s\n",getpid(),i,argv[i]);
 #endif
-
         /* Now copy argv back to @ARGV by clearing out @ARGV and pushing
 	   each arg back onto @ARGV. */
         if(argc > 1) {
@@ -596,7 +586,6 @@ MPI_Init()
             /* No args; clear @ARGV */
             av_clear(args_av);
 	}
-
 	/* debug */
 #ifdef ARGV_DEBUG
 	printf("[%d] av_len=%d\n",getpid(),av_len(args_av));
@@ -632,8 +621,8 @@ MPI_Send(ref, count, datatype, dest, tag, comm)
     int len;
     void* buf;
     int ret;
-  CODE:     
-    if (! SvROK(ref)) 
+  CODE:
+    if (! SvROK(ref))
 	croak("MPI_Send: First argument is not a reference!");
 
     if (SvTYPE(SvRV(ref)) == SVt_PVHV) {
@@ -703,7 +692,7 @@ MPI_Recv(ref, count, datatype, source, tag, comm)
         int i;
 #endif
       PPCODE:
-	if (! SvROK(ref)) 
+	if (! SvROK(ref))
             croak("MPI_Recv: First argument is not a reference!");
 
 	if (SvTYPE(SvRV(ref)) == SVt_PVHV) {
@@ -783,8 +772,8 @@ MPI_Bcast(ref, count, datatype, root, comm=MPI_COMM_WORLD)
       PREINIT:
         void* buf;
         int ret;
-      CODE:     
-	if (! SvROK(ref)) 
+      CODE:
+	if (! SvROK(ref))
             croak("MPI_Bcast: First argument is not a reference!");
 
 	if (SvTYPE(SvRV(ref)) == SVt_PVAV) {
@@ -855,7 +844,7 @@ MPI_Reduce(sendref, recvref, count, datatype, op, root, comm)
       PREINIT:
         void* sendbuf, *recvbuf;
         int ret;
-      CODE:     
+      CODE:
 	if (! SvROK(sendref) || ! SvROK(recvref))
             croak("MPI_Reduce: First two arguments must be references!");
 
@@ -887,7 +876,7 @@ MPI_Allreduce(sendref, recvref, count, datatype, op, comm)
       PREINIT:
         void* sendbuf, *recvbuf;
         int ret;
-      CODE:     
+      CODE:
 	if (! SvROK(sendref) || ! SvROK(recvref))
             croak("MPI_Allreduce: First two arguments must be references!");
 
@@ -921,7 +910,7 @@ MPI_Scatter(sendref, sendcnt, sendtype, recvref, recvcnt, recvtype, root, comm)
       PREINIT:
         void* sendbuf, *recvbuf;
         int ret;
-      CODE:     
+      CODE:
 	if (! SvROK(sendref) || ! SvROK(recvref))
             croak("MPI_Scatter: First and Fourth arguments must be references!");
 
@@ -932,7 +921,7 @@ MPI_Scatter(sendref, sendcnt, sendtype, recvref, recvcnt, recvtype, root, comm)
             if(rank == root)
 		len = MPIpm_packarray(&sendbuf, (AV*)SvRV(sendref), sendtype,0);
 	    recvbuf = (void*) malloc(MPIpm_bufsize(recvtype,(SV*)SvRV(sendref),recvcnt));
-	    ret = MPI_Scatter(sendbuf,sendcnt,sendtype,recvbuf,recvcnt,recvtype,root,comm); 
+	    ret = MPI_Scatter(sendbuf,sendcnt,sendtype,recvbuf,recvcnt,recvtype,root,comm);
 	    if(SvTYPE(SvRV(recvref)) == SVt_PVAV) {
 		AV *recv = (AV*) SvRV(recvref);
 		MPIpm_unpackarray(recvbuf,&recv,recvtype,recvcnt);
@@ -946,7 +935,7 @@ MPI_Scatter(sendref, sendcnt, sendtype, recvref, recvcnt, recvtype, root, comm)
 	  recvbuf = (void*)calloc(MPIpm_bufsize(recvtype,SvRV(recvref),recvcnt)+1,1);
 	  MPIpm_packscalar(sendbuf,SvRV(sendref),sendtype);
 
-	  ret = MPI_Scatter(sendbuf,sendcnt,sendtype,recvbuf,recvcnt,recvtype,root,comm); 
+	  ret = MPI_Scatter(sendbuf,sendcnt,sendtype,recvbuf,recvcnt,recvtype,root,comm);
 	  MPIpm_unpackscalar(recvbuf,SvRV(recvref),recvtype);
 #ifdef WHY_DOES_THIS_MAKE_IT_SEGFAULT
 	  free(sendbuf);
@@ -969,7 +958,7 @@ MPI_Gather(sendref, sendcnt, sendtype, recvref, recvcnt, recvtype, root, comm)
       PREINIT:
         void* sendbuf, *recvbuf;
         int ret;
-      CODE:     
+      CODE:
 	if (! SvROK(sendref) || ! SvROK(recvref))
             croak("MPI_Gather: First and Fourth arguments must be references!");
 
@@ -1007,7 +996,7 @@ MPI_Sendrecv(sendref, sendcount, sendtype, dest, sendtag, recvref, recvcount, re
         void* sendbuf, *recvbuf;
         int ret;
 	MPI_Status status;
-      PPCODE:     
+      PPCODE:
 	if (! SvROK(sendref) || ! SvROK(recvref))
             croak("MPI_Sendrecv: First and Fourth arguments must be references!");
 
@@ -1029,7 +1018,7 @@ MPI_Sendrecv(sendref, sendcount, sendtype, dest, sendtag, recvref, recvcount, re
 	  recvbuf = (void*)malloc(MPIpm_bufsize(recvtype,SvRV(recvref),recvcount));
 	  MPIpm_packscalar(sendbuf,SvRV(sendref),sendtype);
           MPIpm_packscalar(recvbuf,SvRV(recvref),recvtype);
-	  
+	
 	  ret = MPI_Sendrecv(sendbuf, sendcount, sendtype, dest,
                              sendtag, recvbuf, recvcount, recvtype,
 			     source, recvtag, comm, &status);
