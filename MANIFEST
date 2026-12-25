@@ -8,7 +8,6 @@ Changes
 Makefile.PL
 MANIFEST			This list of files
 MANIFEST.SKIP
-mpi.h
 MPI.pm
 MPI.xs
 ppport.h
