@@ -1,61 +1,22 @@
 /* This is included into MPI.xs.  It's just here to unclutter MPI.xs a bit */
 
-int MPIpm_bufsize(MPI_Datatype datatype, int count) {
-  switch (datatype) {
-
-  case MPI_INT:
-  case MPI_INTEGER:
-    return count * sizeof(int);
-    break;
-
-  case MPI_DOUBLE:
-    return count * sizeof(double);
-    break;
-
-#ifndef FLOAT_HACK    
-  case MPI_FLOAT:
-    return count * sizeof(float);
-    break;
-#endif
-
-  case MPI_CHAR:
-    return (count + 1) * sizeof(char);
-    break;
-
-  case MPI_STRING:
-  case MPI_2COMPLEX:
-  case MPI_2DOUBLE_COMPLEX:
-  case MPI_2DOUBLE_PRECISION:
-  case MPI_2INT:
-  case MPI_2INTEGER: 
-  case MPI_2REAL:
-  case MPI_BYTE:
-  case MPI_COMPLEX:
-  case MPI_DATATYPE_NULL:
-  case MPI_DOUBLE_COMPLEX:
-  case MPI_DOUBLE_INT:
-  case MPI_DOUBLE_PRECISION:
-  case MPI_FLOAT_INT:
-  case MPI_LONG:
-  case MPI_LONG_DOUBLE:
-  case MPI_LONG_DOUBLE_INT:
-  case MPI_LONG_INT:
-  case MPI_LONG_LONG_INT:
-  case MPI_REAL:
-  case MPI_SHORT:
-  case MPI_SHORT_INT:     
-  case MPI_UNSIGNED:
-  case MPI_UNSIGNED_CHAR:
-  case MPI_UNSIGNED_LONG:
-  case MPI_UNSIGNED_SHORT:
-    croak("Unsupported datatype %d in MPIpm_bufsize()", datatype);
-    break;
-   
-  default:
-    croak("Unrecognized datatype %d in MPIpm_bufsize()", datatype);
-    break;
-  }
-  return(-1);
+STRLEN MPIpm_bufsize(MPI_Datatype datatype, IV count) {
+  dTHX;
+  if (count < 0)
+    croak("Invalid negative count: %" IVdf, count);
+  if (datatype == MPI_DATATYPE_NULL)
+    croak("MPI_DATATYPE_NULL is not a valid datatype");
+  int flag = 0;
+  MPI_Initialized(&flag);
+  if (!flag)
+    croak("MPI has not been initialised (call MPI_Init first)");
+  MPI_Finalized(&flag);
+  if (flag)
+    croak("MPI has been finalised");
+  int size;
+  if (MPI_Type_size(datatype, &size) != MPI_SUCCESS || size < 0)
+    croak("MPI_Type_size failed");
+  return (STRLEN)count * (STRLEN)size;
 }
 
 int MPIpm_packarray(void** buf, AV* array, MPI_Datatype datatype, int count) {
