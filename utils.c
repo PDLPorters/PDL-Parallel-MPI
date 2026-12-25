@@ -34,25 +34,6 @@ int MPIpm_packarray(void** buf, AV* array, MPI_Datatype datatype, int count) {
     }
 
     switch(datatype) {
-      case MPI_STRING:
-	for(i=0 ; i<=avl ; i++) {
-	    sv_tmp = av_fetch(array, i, 0);
-            if(sv_tmp != NULL)
-		len += SvCUR(*sv_tmp)+1+sizeof(int);
-	}
-
-	t = *buf = (void*) malloc(len);
-
-	for(i=0;i<=avl;i++) {
-	    int n;
-	    sv_tmp = av_fetch(array, i, 0);
-	    n = htonl(SvCUR(*sv_tmp)+1);
-	    memcpy(t, &n, sizeof(int));
-	    memcpy(t+sizeof(int), SvPV(*sv_tmp, PL_na), SvCUR(*sv_tmp)+1);
-	    t += SvCUR(*sv_tmp)+1+sizeof(int);
-	}
-	return(len);
-	break;
       case MPI_INT:
       case MPI_INTEGER:
         len = (avl+1) * sizeof(int);
@@ -107,10 +88,6 @@ void MPIpm_unpackarray(void* buf, AV** array, MPI_Datatype datatype, int count)
 
     av_clear(*array);
     switch(datatype) {
-      case MPI_STRING:
-	croak("Unrecognized or unsupported datatype %d in MPIpm_packscalar()",
-	      datatype);
-        break;
       case MPI_INT:
       case MPI_INTEGER:
         av_extend(*array, count);

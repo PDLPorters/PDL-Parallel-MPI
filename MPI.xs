@@ -17,7 +17,6 @@
 #include "XSUB.h"
 #include <mpi.h>
 
-#define MPI_STRING ((MPI_Datatype)34)
 /*#define  ARGV_DEBUG*/
 
 #ifdef FLOAT_HACK
@@ -654,9 +653,6 @@ MPI_Send(ref, count, datatype, dest, tag, comm)
 	}
 	printf("\n");
 #endif /* SEND_DEBUG */
-        if(datatype == MPI_STRING)
-	    MPIpm_errhandler("MPI_Send",
-		             MPI_Send(&len, 1, MPI_INT, dest, tag, comm));
 	MPIpm_errhandler("MPI_Send",
 	                 MPI_Send(buf, len, MPI_CHAR, dest, tag, comm));
     } else {
@@ -698,9 +694,6 @@ MPI_Recv(ref, count, datatype, source, tag, comm)
 	    int len;
 	    AV *stuff = (AV*) SvRV(ref);
             switch(datatype) {
-	      case MPI_STRING:
-	        MPI_Recv(&len, 1, MPI_INT, source, tag, comm, &status);
-		break;
 	      case MPI_INT:
                 len = count * sizeof(int);
                 break;

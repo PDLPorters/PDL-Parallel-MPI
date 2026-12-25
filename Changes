@@ -2,6 +2,7 @@
 - now probes for OpenMPI and MPICH using pkg-config
 - removed check_piddle because $pdl->dump exists and doesn't assume double
 - update from MPI-2.0 (1997) to MPI-4.0 (2021)
+- MPI_STRING removed
 
 0.02 2002-05-23
 - first CPAN release

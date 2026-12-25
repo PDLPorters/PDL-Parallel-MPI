@@ -852,7 +852,6 @@ my %constants = qw(MPI_2COMPLEX            MPI_Datatype
 		   MPI_REAL                MPI_Datatype
 		   MPI_SHORT               MPI_Datatype
 		   MPI_SHORT_INT           MPI_Datatype
-           MPI_STRING              MPI_Datatype
 		   MPI_UNSIGNED            MPI_Datatype
 		   MPI_UNSIGNED_CHAR       MPI_Datatype
 		   MPI_UNSIGNED_LONG       MPI_Datatype
