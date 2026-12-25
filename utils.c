@@ -47,7 +47,6 @@ int MPIpm_packarray(void** buf, AV* array, MPI_Datatype datatype, int count) {
 	    t += sizeof(int);
 	}
 	return(len);
-#ifndef FLOAT_HACK    
       case MPI_FLOAT:
         len = (avl+1) * sizeof(float);
 	t = *buf = (void*) malloc(len);
@@ -60,7 +59,6 @@ int MPIpm_packarray(void** buf, AV* array, MPI_Datatype datatype, int count) {
 	    t += sizeof(float);
 	}
 	return(len);
-#endif
       case MPI_DOUBLE:
         len = (avl+1) * sizeof(double);
 	t = *buf = (void*) malloc(len);
@@ -101,10 +99,18 @@ void MPIpm_unpackarray(void* buf, AV** array, MPI_Datatype datatype, int count)
 	    t += sizeof(int);
 	}
 	break;
-#ifndef FLOAT_HACK
       case MPI_FLOAT:
-	break;
+        av_extend(*array, count);
+        for(i=0;i<count;i++) {
+            double u;
+	    memcpy(&u, t, sizeof(double));
+#ifdef SEND_DEBUG
+	    printf("[%d] u=%g\n", getpid(), u);
 #endif
+            av_push(*array, newSVnv(u));
+	    t += sizeof(double);
+	}
+	break;
       case MPI_DOUBLE:
         av_extend(*array, count);
         for(i=0;i<count;i++) {
@@ -136,11 +142,9 @@ void MPIpm_packscalar(char* buf, SV* scalar, MPI_Datatype datatype) {
     *(double*)buf = SvNV(scalar);
     break;
 
-#ifndef FLOAT_HACK        
   case MPI_FLOAT:
     *(float*)buf = (float)SvNV(scalar);
     break;
-#endif
 
   case MPI_CHAR:
     memcpy(buf, SvPV(scalar, PL_na), SvCUR(scalar));
@@ -194,11 +198,9 @@ void MPIpm_unpackscalar(void* buf, SV* scalar, MPI_Datatype datatype) {
     sv_setnv(scalar, *(double*)buf);
     break;
 
-#ifndef FLOAT_HACK        
   case MPI_FLOAT:
     sv_setnv(scalar, (double)*(float*)buf);    
     break;
-#endif
 
   case MPI_CHAR:
     sv_setpv(scalar, buf);

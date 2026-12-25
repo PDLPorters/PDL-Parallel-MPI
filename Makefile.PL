@@ -44,7 +44,6 @@ WriteMakefile(
   LD => 'mpicc',
   CC => 'mpicc',
   LIBS => [$libs],
-  DEFINE => '-DFLOAT_HACK',
   INC => PDL_INCLUDE()." $inc",
   depend => {
     'MPI$(OBJ_EXT)' => 'mpi_const.inc',

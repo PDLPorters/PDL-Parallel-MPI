@@ -19,11 +19,6 @@
 
 /*#define  ARGV_DEBUG*/
 
-#ifdef FLOAT_HACK
-# undef MPI_FLOAT
-# define MPI_FLOAT MPI_DOUBLE
-#endif
-
 #include "utils.c"
 
 /* don't ask- mpicc hoses up these definitions */
@@ -697,11 +692,9 @@ MPI_Recv(ref, count, datatype, source, tag, comm)
 	      case MPI_INT:
                 len = count * sizeof(int);
                 break;
-#ifndef FLOAT_HACK
 	      case MPI_FLOAT:
                 len = count * sizeof(float);
                 break;
-#endif
 	      case MPI_DOUBLE:
                 len = count * sizeof(double);
                 break;
