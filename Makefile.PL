@@ -46,6 +46,32 @@ WriteMakefile(
   LIBS => [$libs],
   DEFINE => '-DFLOAT_HACK',
   INC => PDL_INCLUDE()." $inc",
+  depend => {
+    'MPI$(OBJ_EXT)' => 'mpi_const.inc',
+  },
   dist => { COMPRESS => 'gzip -9 -f', SUFFIX => 'gz' },
-  clean => { FILES => 't/*.pl PI[0-9][0-9][0-9]*'}
+  clean => { FILES => 'PI[0-9][0-9][0-9]* mpi_const.inc'}
 );
+
+{
+package MY; # so that "SUPER" works right
+sub postamble {
+  my ($self) = @_;
+  my $const_cmd = $self->oneliner(
+    <<'EOF'
+print map {
+    chomp;
+    my ($type, $sym) = split;
+    my $sv = $type eq "IV"
+      ? "newSViv((IV)$sym)"
+      : qq{sv_setref_pv(newSV(0), "${type}Ptr", (void *)(uintptr_t)$sym)};
+    "#ifdef $sym\n  newCONSTSUB(stash, \"$sym\", $sv);\n#endif\n";
+} <>;
+EOF
+  );
+  <<EOF;
+mpi_const.inc : constants.txt
+\t$const_cmd <\$< >\$@
+EOF
+}
+}

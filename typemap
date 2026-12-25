@@ -1,3 +1,16 @@
-MPI_Datatype					T_PTROBJ
-MPI_Comm					T_PTROBJ
-MPI_Op						T_PTROBJ
+MPI_Datatype                                    T_PTROBJ
+MPI_Comm                                        T_PTROBJ
+MPI_Op                                          T_PTROBJ
+MPI_Group                                       T_PTROBJ
+MPI_Errhandler                                  T_PTROBJ
+MPI_Request                                     T_PTROBJ
+MPI_Message                                     T_PTROBJ
+MPI_Info                                        T_PTROBJ
+MPI_Win                                         T_PTROBJ
+MPI_File                                        T_PTROBJ
+MPI_Session                                     T_PTROBJ
+MPI_Status *                                    T_PTROBJ
+void *                                          T_PTROBJ
+int *                                           T_PTROBJ
+char **                                         T_PTROBJ
+char ***                                        T_PTROBJ

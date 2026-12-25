@@ -39,6 +39,7 @@ MYMETA\.yml
 ^benchmarks/out$
 docs/.*
 ^MPI\.c$
+mpi_const\.inc
 
 # build
 a\.out$

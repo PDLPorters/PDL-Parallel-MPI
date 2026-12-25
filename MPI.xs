@@ -80,11 +80,13 @@ MODULE = PDL::Parallel::MPI		PACKAGE = PDL::Parallel::MPI
 PROTOTYPES: DISABLE
 
 BOOT:
-   /* Get pointer to structure of core shared C routines */
-   CoreSV = perl_get_sv("PDL::SHARE",FALSE);  /* SV* value */
-   if (CoreSV==NULL)
-     croak("This module requires use of PDL::Core first");
-   PDL = (Core*) (void*) SvIV( CoreSV );  /* Core* value */
+  /* Get pointer to structure of core shared C routines */
+  CoreSV = perl_get_sv("PDL::SHARE",FALSE);  /* SV* value */
+  if (CoreSV==NULL)
+    croak("This module requires use of PDL::Core first");
+  PDL = (Core*) (void*) SvIV( CoreSV );  /* Core* value */
+  HV *stash = gv_stashpv("PDL::Parallel::MPI", GV_ADD);
+#include "mpi_const.inc"
 
 int
 get_rank(MPI_Comm comm = MPI_COMM_WORLD)
@@ -473,11 +475,6 @@ request_test(void * request)
  # XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX #
  # XXX end of my code   XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX #
  # XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX #
-
-double
-constant(name,arg)
-	char *		name
-	int		arg
 
 
 int

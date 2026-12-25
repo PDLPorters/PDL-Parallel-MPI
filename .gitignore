@@ -63,3 +63,4 @@ nytprof*
 pp-*.[ch]
 *-pp-*.[ch]
 MPI.c
+mpi_const.inc
