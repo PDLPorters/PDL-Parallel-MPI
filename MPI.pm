@@ -888,24 +888,6 @@ As things are I<expected> to break somehow or another,
 there is no warranty, and the author does not take
 responsibility for the damage/destruction of your data/computer/sanity.
 
-=head1 PLANS
-
-=head2 indexing
-
-Currently there is no support for any sort of indexing/dataflow/child ndarray.
-Ideally one would like to say:
-
-	$pdl->diagonal(0,1)->move(0 => 1);
-
-But currently one must say:
-
-	$tmp = $pdl->diagonal(0,1)->copy;
-	$tmp->move( 0 => 1);
-	$pdl->diagonal(0,1) .= $tmp;
-
-I believe the former behavior to be possible to implement.
-I plan to do so once I reach a sufficent degree of enlightenment.
-
 =head1 AUTHOR
 
 Darin McGill
