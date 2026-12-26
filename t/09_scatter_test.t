@@ -7,7 +7,7 @@ use PDL::Parallel::MPI;
 mpirun(4);
 
 MPI_Init();
-$rank = get_rank();
+$rank = MPI_Comm_rank();
 $a= sequence(4,4);
 print "rank=$rank a=$a\n" if $rank == 0;
 $b=$a->scatter;

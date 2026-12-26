@@ -11,7 +11,7 @@ PDL::Parallel::MPI - move PDL objects around parallel systems with the MPI libra
   mpirun(2);
 
   MPI_Init();
-  $rank = get_rank();
+  $rank = MPI_Comm_rank();
   $a=$rank * ones(2);
   print "my rank is $rank and \$a is $a\n";
   $a->move( 1 => 0);
@@ -33,7 +33,7 @@ and mpi calls on ndarrays.
 	mpirun(2);
 
 	MPI_Init();
-	$rank = get_rank();
+	$rank = MPI_Comm_rank();
 	$pi = 3.1;
 	if ($rank == 0) {
 		MPI_Send(\$pi,1,MPI_DOUBLE,1,0,MPI_COMM_WORLD);
@@ -61,7 +61,7 @@ Call this before your mpi program exits or you may get zombies.
 	# usage:
 	MPI_Finalize();
 
-=head2 get_rank
+=head2 MPI_Comm_rank
 
 =for ref
 
@@ -71,7 +71,7 @@ Starts at 0.  Optional communicator argument.
 =for usage
 
 	# usage
-	get_rank($comm);  # comm is optional and defaults to MPI_COMM_WORLD
+	$rank = MPI_Comm_rank($comm);  # comm is optional and defaults to MPI_COMM_WORLD
 
 
 =head2 comm_size
@@ -163,7 +163,7 @@ sub PDL::move
 	@_ == 3 or die "must call move method with two arguments\n";
 	my ($pdl,$source,$dest) = @_;
 	return if $source == $dest;
-	my $rank = get_rank();
+	my $rank = MPI_Comm_rank();
 	#use tag 42
 	xs_send($$pdl,$dest,42) 	if $rank == $source;
 	xs_receive($$pdl,$source,42) 	if $rank == $dest;
@@ -342,7 +342,7 @@ sub PDL::mpi_rotate # the method 'rotate' was taken
 		$source = $pdl->copy();
 		$dest   = $pdl;
 	}
-	$rank       = get_rank();
+	$rank       = MPI_Comm_rank();
 	$population = comm_size();
 	$r_send 	= $source->send_nonblocking(($rank+$offset)	 % $population);
 	$r_receive  = $dest->receive_nonblocking(($rank-$offset) % $population);
@@ -450,7 +450,7 @@ sub gather
 {
 	my ($source, $root_proc, $dest,	$rank);
 	my %args = @_;
-	$rank = get_rank();
+	$rank = MPI_Comm_rank();
 	$root_proc = $args{'root'} || 0;
 	$source = $args{'source'};
 
@@ -594,7 +594,7 @@ sub reduce
 
 	$source = ref $args{'source'} ? $args{'source'} : croak;
 
-	if (get_rank() == $root) {
+	if (MPI_Comm_rank() == $root) {
 		if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
 		else { $dest = main::zeroes($source->dims); }
 	} else {
@@ -724,7 +724,7 @@ distribution (if you want; defaults to uniform).
 =for example
 
 	# example, taken from t/20_reduce_and_scatter.t
-	mpirun(4); MPI_Init(); $rank = get_rank();
+	mpirun(4); MPI_Init(); $rank = MPI_Comm_rank();
 	$a=$rank * (sequence(4)+1);
 	$b=$a->reduce_and_scatter;
 	print "rank = $rank, b=$b\n" ;
@@ -753,11 +753,11 @@ sub reduce_and_scatter
 	{
 		$dest=
 			main::zeroes(
-				$recv_count->at(get_rank())
+				$recv_count->at(MPI_Comm_rank())
 			);
 	}
 
-	if (get_rank() == 1) {
+	if (MPI_Comm_rank() == 1) {
 		print "source=$source\ndest=$dest\nrecv_count=$recv_count\nop=$op\n";
 	}
 	if ($args{'comm'}) 	{ xs_reduce_scatter($$source,$$dest,$$recv_count,$op,$args{'comm'});}
@@ -882,7 +882,6 @@ my @funcs =     qw(&MPI_Send &MPI_Recv &MPI_Barrier &MPI_Bcast &MPI_Comm_size
 	send
 	receive
 	status2hash
-	get_rank
 	comm_size
 	scatter
 	gather

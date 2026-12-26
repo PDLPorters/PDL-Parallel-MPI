@@ -5,7 +5,7 @@ use PDL::Parallel::MPI;
 mpirun(2);
 
 MPI_Init();
-$rank = get_rank();
+$rank = MPI_Comm_rank();
 $a=$rank * ones(4);
 print "my rank is $rank and \$a is $a\n";
 $a->move( 1 => 0);

@@ -15,7 +15,7 @@ use PDL;
 use PDL::Parallel::MPI;
 
 MPI_Init();
-$rank = get_rank();
+$rank = MPI_Comm_rank();
 $a=$rank * ones(2);
 print "rank = $rank".$a,"\n";
 $r 	= $a->send_nonblocking(0) if $rank == 1;

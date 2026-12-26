@@ -5,7 +5,7 @@ use PDL::Parallel::MPI;
 mpirun(2);
 
 MPI_Init();
-$rank = get_rank();
+$rank = MPI_Comm_rank();
 $pi = 3.1;
 if ($rank == 0) {
   MPI_Send(\$pi,1,MPI_DOUBLE,1,0,MPI_COMM_WORLD);
