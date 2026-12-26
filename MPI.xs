@@ -91,7 +91,7 @@ void MPIpm_errhandler(char* func, int mpi_errno) {
   sv_setiv(sv_errno,mpi_errno);
   sv_setpv(sv_errstr,buf);
   if (SvTRUE(perl_get_sv("$MPI::exceptions", TRUE))) {
-    die(buf);
+    die("%s", buf);
   }
 }
 
