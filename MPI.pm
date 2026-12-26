@@ -283,29 +283,18 @@ sub PDL::Parallel::MPI::request::test
 	return PDL::Parallel::MPI::request_test($$self);
 }
 
-=head2 get_status / print_status
+=head2 get_status
 
 =for ref
 
 get_status returns a hashref which contains the status of the last
 receive.  The fields are C<count>, C<source>, C<tag>, and C<error>.
-print_status simply prints out the status nicely.  Note that if there
-is an error in a receive and exception will be thrown.
 
 =for usage
 
-	print_status();
 	print ${get_status()}{count};
 
 =cut
-
-sub print_status {
-	my @list = get_status_list();
-	print "\tcount => $list[0]
-	source => $list[1]
-	tag => $list[2]
-	error => $list[3]\n";
-}
 
 sub get_status {
 	my @list = get_status_list();
@@ -895,7 +884,6 @@ my @funcs =     qw(&MPI_Send &MPI_Recv &MPI_Barrier &MPI_Bcast &MPI_Comm_size
 	get_status_list
 	get_rank
 	comm_size
-	print_status
 	scatter
 	gather
 	allgather
