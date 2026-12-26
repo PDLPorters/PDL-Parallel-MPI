@@ -163,7 +163,7 @@ sub PDL::move
 	my $rank = MPI_Comm_rank();
 	#use tag 42
 	MPI_Send($$pdl,$dest,42) 	if $rank == $source;
-	xs_receive($$pdl,$source,42) 	if $rank == $dest;
+	MPI_Recv($$pdl,$source,42) 	if $rank == $dest;
 }
 
 =head2 send / receive
@@ -192,8 +192,8 @@ sub PDL::receive
 {
 	my ($pdl,$source) = @_;
 	my $tag = $_[2] || 0;
-	xs_receive($$pdl,$source,$tag,$_[3]) if $_[3];
-	xs_receive($$pdl,$source,$tag)  if not  $_[3];
+	MPI_Recv($$pdl,$source,$tag,$_[3]) if $_[3];
+	MPI_Recv($$pdl,$source,$tag)  if not  $_[3];
 }
 
 
@@ -284,7 +284,7 @@ sub PDL::Parallel::MPI::request::test
 =for ref
 
 status2hash returns a hashref which contains the status of the passed-in
-status list, as returned by C<xs_receive>, C<request_wait>, and all
+status list, as returned by C<MPI_Recv>, C<request_wait>, and all
 after the first retval of C<request_test>.
 The fields are C<count>, C<source>, C<tag>, and C<error>.
 
