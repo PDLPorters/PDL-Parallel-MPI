@@ -92,28 +92,28 @@ get_rank(MPI_Comm comm = MPI_COMM_WORLD)
 void
 xs_send(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl *piddle;
+		pdl *p;
 		double * the_data;
 		int retval;
 	CODE:
-		piddle = (pdl *) SvIV(sv);
-		PDL_CHKMAGIC(piddle);
-		the_data = (double *) piddle->data;
-		retval = MPI_Send(the_data,piddle->nvals, pdl_mpi_typemap(piddle->datatype),dest,tag,comm);
+		p = (pdl *) SvIV(sv);
+		PDL_CHKMAGIC(p);
+		the_data = (double *) p->data;
+		retval = MPI_Send(the_data,p->nvals, pdl_mpi_typemap(p->datatype),dest,tag,comm);
 		MPIpm_errhandler("&PDL::Parallel::MPI::send",retval);
 
 void
 xs_receive(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl *piddle;
+		pdl *p;
 		double * the_data;
 		int retval;
 	CODE:
-		piddle = (pdl *) SvIV(sv);
-		PDL_CHKMAGIC(piddle);
-		the_data = (double *) piddle->data;
+		p = (pdl *) SvIV(sv);
+		PDL_CHKMAGIC(p);
+		the_data = (double *) p->data;
 		retval =
-		MPI_Recv(the_data,piddle->nvals, pdl_mpi_typemap(piddle->datatype),
+		MPI_Recv(the_data,p->nvals, pdl_mpi_typemap(p->datatype),
 				source,tag,comm,&global_status);
 		MPIpm_errhandler("&PDL::Parallel::MPI::receive",retval);
 
@@ -130,49 +130,49 @@ get_status_list()
 void
 xs_broadcast(SV * sv,int root=0, MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
-		pdl *piddle;
+		pdl *p;
 		double * the_data;
 		int retval;
 	CODE:
-		piddle = (pdl *) SvIV(sv);
-		PDL_CHKMAGIC(piddle);
-		the_data = (double *) piddle->data;
+		p = (pdl *) SvIV(sv);
+		PDL_CHKMAGIC(p);
+		the_data = (double *) p->data;
 		retval =
-		MPI_Bcast(the_data,piddle->nvals, pdl_mpi_typemap(piddle->datatype),root,comm);
+		MPI_Bcast(the_data,p->nvals, pdl_mpi_typemap(p->datatype),root,comm);
 		MPIpm_errhandler("&PDL::Parallel::MPI::broadcast",retval);
 
 void
 xs_scatter(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
 		int rank;
-		pdl * source_piddle;
-		pdl * dest_piddle;
+		pdl * source_pdl;
+		pdl * dest_pdl;
 		int err_code;
 		void * source_data;
 		MPI_Datatype sendtype;
 	CODE:
         MPIpm_errhandler("MPI_Comm_rank", MPI_Comm_rank(comm,&rank));
 
-		dest_piddle = (pdl *) SvIV(dest_sv);
-		PDL_CHKMAGIC(dest_piddle);
+		dest_pdl = (pdl *) SvIV(dest_sv);
+		PDL_CHKMAGIC(dest_pdl);
 
 		if (rank == root) {
-			source_piddle=(pdl *) SvIV(source_sv);
-			PDL_CHKMAGIC(source_piddle);
-			source_data = source_piddle->data;
-			sendtype=pdl_mpi_typemap(source_piddle->datatype);
+			source_pdl=(pdl *) SvIV(source_sv);
+			PDL_CHKMAGIC(source_pdl);
+			source_data = source_pdl->data;
+			sendtype=pdl_mpi_typemap(source_pdl->datatype);
 		} else {
 			/* MPI documentation says sendtype is signifigant only at
 			 * root.  MPI documentation lies.  This is a silly hack
 			 * to get around the problem.  email me if you know of a better
 			 * work around.
 			 */
-			sendtype= pdl_mpi_typemap(dest_piddle->datatype);
+			sendtype= pdl_mpi_typemap(dest_pdl->datatype);
 		}
 
 		err_code = MPI_Scatter(
-			 source_data, dest_piddle->nvals, sendtype,
-			 dest_piddle->data,   dest_piddle->nvals, pdl_mpi_typemap(dest_piddle->datatype),
+			 source_data, dest_pdl->nvals, sendtype,
+			 dest_pdl->data,   dest_pdl->nvals, pdl_mpi_typemap(dest_pdl->datatype),
 				root, comm);
 		MPIpm_errhandler("scatter-MPI_Scatter", err_code);
 
@@ -180,8 +180,8 @@ void
 xs_gather(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
 		int rank;
-		pdl * source_piddle;
-		pdl * dest_piddle;
+		pdl * source_pdl;
+		pdl * dest_pdl;
 		int err_code;
 		void * dest_data;
 		int dest_count;
@@ -189,22 +189,22 @@ xs_gather(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WOR
 	CODE:	
         MPIpm_errhandler("MPI_Comm_rank", MPI_Comm_rank(comm,&rank));
 
-		source_piddle = (pdl *) SvIV(source_sv);
-		PDL_CHKMAGIC(source_piddle);
+		source_pdl = (pdl *) SvIV(source_sv);
+		PDL_CHKMAGIC(source_pdl);
 
 		if (rank == root) {
-			dest_piddle=(pdl *) SvIV(dest_sv);
-			PDL_CHKMAGIC(dest_piddle);
-			dest_data = dest_piddle->data;
-			desttype=pdl_mpi_typemap(dest_piddle->datatype);
+			dest_pdl=(pdl *) SvIV(dest_sv);
+			PDL_CHKMAGIC(dest_pdl);
+			dest_data = dest_pdl->data;
+			desttype=pdl_mpi_typemap(dest_pdl->datatype);
 		} else {
 			/* see comment in scatter */
-			desttype=pdl_mpi_typemap(source_piddle->datatype);
+			desttype=pdl_mpi_typemap(source_pdl->datatype);
 		}
 
 		err_code = MPI_Gather(
-			 source_piddle->data, source_piddle->nvals, pdl_mpi_typemap(source_piddle->datatype),
-			 dest_data,  source_piddle->nvals , desttype,
+			 source_pdl->data, source_pdl->nvals, pdl_mpi_typemap(source_pdl->datatype),
+			 dest_data,  source_pdl->nvals , desttype,
 				root, comm);
 		MPIpm_errhandler("gather-MPI_Gather", err_code);
 
@@ -212,47 +212,47 @@ xs_gather(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WOR
 void
 xs_allgather(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
-		pdl * source_piddle;
-		pdl * dest_piddle;
+		pdl * source_pdl;
+		pdl * dest_pdl;
 		int err_code;
 	CODE:	
-		source_piddle = (pdl *) SvIV(source_sv);
-		dest_piddle   = (pdl *) SvIV(dest_sv);
+		source_pdl = (pdl *) SvIV(source_sv);
+		dest_pdl   = (pdl *) SvIV(dest_sv);
 
-		PDL_CHKMAGIC(dest_piddle);
-		PDL_CHKMAGIC(source_piddle);
+		PDL_CHKMAGIC(dest_pdl);
+		PDL_CHKMAGIC(source_pdl);
 
 
 		err_code = MPI_Allgather(
-			 source_piddle->data, source_piddle->nvals, pdl_mpi_typemap(source_piddle->datatype),
-			 dest_piddle->data,   source_piddle->nvals, pdl_mpi_typemap(dest_piddle->datatype),
+			 source_pdl->data, source_pdl->nvals, pdl_mpi_typemap(source_pdl->datatype),
+			 dest_pdl->data,   source_pdl->nvals, pdl_mpi_typemap(dest_pdl->datatype),
 			 comm);
 		MPIpm_errhandler("gather-MPI_Gather", err_code);
 
 void
 xs_alltoall(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
-		pdl * source_piddle;
-		pdl * dest_piddle;
+		pdl * source_pdl;
+		pdl * dest_pdl;
 		int err_code;
 		int comm_size;
 		int send_count, recv_count;
 	CODE:	
         MPIpm_errhandler("MPI_Comm_size",  MPI_Comm_size(comm,&comm_size));
 
-		source_piddle = (pdl *) SvIV(source_sv);
-		dest_piddle = (pdl *) SvIV(dest_sv);
+		source_pdl = (pdl *) SvIV(source_sv);
+		dest_pdl = (pdl *) SvIV(dest_sv);
 
-		PDL_CHKMAGIC(source_piddle);
-		PDL_CHKMAGIC(dest_piddle);
+		PDL_CHKMAGIC(source_pdl);
+		PDL_CHKMAGIC(dest_pdl);
 
 
-		send_count = ((double) source_piddle->nvals) / comm_size;
-		recv_count = ((double) dest_piddle->nvals) / comm_size;
+		send_count = ((double) source_pdl->nvals) / comm_size;
+		recv_count = ((double) dest_pdl->nvals) / comm_size;
 
 		err_code = MPI_Alltoall(
-			 source_piddle->data, send_count, pdl_mpi_typemap(source_piddle->datatype),
-			 dest_piddle->data,   recv_count, pdl_mpi_typemap(dest_piddle->datatype),
+			 source_pdl->data, send_count, pdl_mpi_typemap(source_pdl->datatype),
+			 dest_pdl->data,   recv_count, pdl_mpi_typemap(dest_pdl->datatype),
 			 comm);
 		MPIpm_errhandler("alltoall-MPI_Alltoall", err_code);
 
@@ -260,29 +260,29 @@ xs_alltoall(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
 void
 xs_reduce(SV * source_sv, SV * dest_sv, char * op="+", int root=0,  MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl * source_piddle;
-		pdl * dest_piddle;
+		pdl * source_pdl;
+		pdl * dest_pdl;
 		int err_code;
 		int rank;
 		void * dest_data;
 	CODE:	
         MPIpm_errhandler("MPI_Comm_rank", MPI_Comm_rank(comm,&rank));
 
-		source_piddle = (pdl *) SvIV(source_sv);
-		PDL_CHKMAGIC(source_piddle);
+		source_pdl = (pdl *) SvIV(source_sv);
+		PDL_CHKMAGIC(source_pdl);
 
 		if (rank == root) {
-			dest_piddle = (pdl *) SvIV(dest_sv);
-			PDL_CHKMAGIC(dest_piddle);
-			dest_data = dest_piddle->data;
+			dest_pdl = (pdl *) SvIV(dest_sv);
+			PDL_CHKMAGIC(dest_pdl);
+			dest_data = dest_pdl->data;
 		}
 
 
 		err_code = MPI_Reduce(
-			 source_piddle->data,
+			 source_pdl->data,
 			 dest_data,
-			 source_piddle->nvals,
-			 pdl_mpi_typemap(source_piddle->datatype),
+			 source_pdl->nvals,
+			 pdl_mpi_typemap(source_pdl->datatype),
 			 opmap(op),
 			 root, comm);
 		MPIpm_errhandler("alltoall-MPI_Alltoall", err_code);
@@ -291,22 +291,22 @@ xs_reduce(SV * source_sv, SV * dest_sv, char * op="+", int root=0,  MPI_Comm com
 void
 xs_allreduce(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl * source_piddle;
-		pdl * dest_piddle;
+		pdl * source_pdl;
+		pdl * dest_pdl;
 		int err_code;
 	CODE:	
-		source_piddle = (pdl *) SvIV(source_sv);
-		dest_piddle = (pdl *) SvIV(dest_sv);
+		source_pdl = (pdl *) SvIV(source_sv);
+		dest_pdl = (pdl *) SvIV(dest_sv);
 
-		PDL_CHKMAGIC(source_piddle);
-		PDL_CHKMAGIC(dest_piddle);
+		PDL_CHKMAGIC(source_pdl);
+		PDL_CHKMAGIC(dest_pdl);
 
 
 		err_code = MPI_Allreduce(
-			 source_piddle->data,
-			 dest_piddle->data,
-			 source_piddle->nvals,
-			 pdl_mpi_typemap(source_piddle->datatype),
+			 source_pdl->data,
+			 dest_pdl->data,
+			 source_pdl->nvals,
+			 pdl_mpi_typemap(source_pdl->datatype),
 			 opmap(op),
 			 comm);
 		MPIpm_errhandler("alltoall-MPI_Alltoall", err_code);
@@ -314,22 +314,22 @@ xs_allreduce(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_COM
 void
 xs_scan(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl * source_piddle;
-		pdl * dest_piddle;
+		pdl * source_pdl;
+		pdl * dest_pdl;
 		int err_code;
 	CODE:	
-		source_piddle = (pdl *) SvIV(source_sv);
-		dest_piddle = (pdl *) SvIV(dest_sv);
+		source_pdl = (pdl *) SvIV(source_sv);
+		dest_pdl = (pdl *) SvIV(dest_sv);
 
-		PDL_CHKMAGIC(source_piddle);
-		PDL_CHKMAGIC(dest_piddle);
+		PDL_CHKMAGIC(source_pdl);
+		PDL_CHKMAGIC(dest_pdl);
 
 
 		err_code = MPI_Scan(
-			 source_piddle->data,
-			 dest_piddle->data,
-			 source_piddle->nvals,
-			 pdl_mpi_typemap(source_piddle->datatype),
+			 source_pdl->data,
+			 dest_pdl->data,
+			 source_pdl->nvals,
+			 pdl_mpi_typemap(source_pdl->datatype),
 			 opmap(op),
 			 comm);
 		MPIpm_errhandler("alltoall-MPI_Alltoall", err_code);
@@ -337,38 +337,38 @@ xs_scan(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_COMM_WOR
 int
 xs_nvals(SV * sv)
 	PREINIT:
-		pdl * piddle;
+		pdl * p;
 	CODE:	
-		piddle=(pdl *) SvIV(sv);
-		PDL_CHKMAGIC(piddle);
-		RETVAL=piddle->nvals;
+		p=(pdl *) SvIV(sv);
+		PDL_CHKMAGIC(p);
+		RETVAL=p->nvals;
 	OUTPUT:
 		RETVAL
 		
 void
 xs_reduce_scatter(SV * source_sv, SV * dest_sv, SV * recv_count_sv, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl * source_piddle;
-		pdl * dest_piddle;
-		pdl * recv_count_piddle;
+		pdl * source_pdl;
+		pdl * dest_pdl;
+		pdl * recv_count_pdl;
 		int err_code;
 	CODE:	
-		source_piddle = (pdl *) SvIV(source_sv);
-		dest_piddle = (pdl *) SvIV(dest_sv);
-		recv_count_piddle = (pdl *) SvIV(recv_count_sv);
+		source_pdl = (pdl *) SvIV(source_sv);
+		dest_pdl = (pdl *) SvIV(dest_sv);
+		recv_count_pdl = (pdl *) SvIV(recv_count_sv);
 
-		PDL_CHKMAGIC(source_piddle);
-		PDL_CHKMAGIC(dest_piddle);
-		PDL_CHKMAGIC(recv_count_piddle);
+		PDL_CHKMAGIC(source_pdl);
+		PDL_CHKMAGIC(dest_pdl);
+		PDL_CHKMAGIC(recv_count_pdl);
 
 
-		if (recv_count_piddle->datatype != PDL_L) croak("recv_count must be of type PDL_L\n");
+		if (recv_count_pdl->datatype != PDL_L) croak("recv_count must be of type PDL_L\n");
 
 		err_code = MPI_Reduce_scatter(
-			 source_piddle->data,
-			 dest_piddle->data,
-			 recv_count_piddle->data,
-			 pdl_mpi_typemap(source_piddle->datatype),
+			 source_pdl->data,
+			 dest_pdl->data,
+			 recv_count_pdl->data,
+			 pdl_mpi_typemap(source_pdl->datatype),
 			 opmap(op),
 			 comm);
 		MPIpm_errhandler("PDL::Parallel::MPI::reduce_scatter", err_code);
@@ -386,16 +386,16 @@ comm_size(MPI_Comm comm=MPI_COMM_WORLD)
 void *
 xs_send_nonblocking(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl *piddle;
+		pdl *p;
 		int err_code;
 		MPI_Request * request;
 	CODE:
-		piddle = (pdl *) SvIV(sv);
-		PDL_CHKMAGIC(piddle);
+		p = (pdl *) SvIV(sv);
+		PDL_CHKMAGIC(p);
 
 		request = malloc(sizeof (MPI_Request));
 		err_code = MPI_Isend(
-			piddle->data, piddle->nvals, pdl_mpi_typemap(piddle->datatype),
+			p->data, p->nvals, pdl_mpi_typemap(p->datatype),
 			dest, tag,comm,request);
 		MPIpm_errhandler("send_nonblocking",err_code);
 		RETVAL=request;
@@ -405,16 +405,16 @@ xs_send_nonblocking(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 void *
 xs_receive_nonblocking(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl *piddle;
+		pdl *p;
 		int retval;
 		MPI_Request * request;
 	CODE:
-		piddle = (pdl *) SvIV(sv);
-		PDL_CHKMAGIC(piddle);
+		p = (pdl *) SvIV(sv);
+		PDL_CHKMAGIC(p);
 
 		request = malloc(sizeof (MPI_Request));
 		retval = MPI_Irecv(
-			piddle->data, piddle->nvals, pdl_mpi_typemap(piddle->datatype),
+			p->data, p->nvals, pdl_mpi_typemap(p->datatype),
 			source, tag,comm,request);
 		MPIpm_errhandler("receive_nonblocking",retval);
 		RETVAL=request;

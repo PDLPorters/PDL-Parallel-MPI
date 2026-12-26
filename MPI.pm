@@ -26,7 +26,7 @@ This is functionallity inherited from the Parallel::MPI module.
 Read the documentation for Parallel::MPI to see how to use.
 
 One may mix mpi calls on perl built-in-datatypes
-and mpi calls on piddles.
+and mpi calls on ndarrays.
 
 	use PDL;
 	use PDL::Parallel::MPI;
@@ -49,7 +49,7 @@ and mpi calls on piddles.
 
 =head2 MPI_Init
 
-Call this before you pass around any piddles or make any mpi calls.
+Call this before you pass around any ndarrays or make any mpi calls.
 
 	# usage:
 	MPI_Init();
@@ -137,17 +137,17 @@ $errstr = undef;
 
 =for ref
 
-C<move> is a piddle method.  It copies a piddle from one processes onto
-another processes.  The first arguement is the rank of the source
+C<move> is a PDL method.  It copies an ndarray from one processes onto
+another processes.  The first argument is the rank of the source
 processes, and the second argument is the rank of the receiving processes.
-The piddle should be the allocated to be same size and datatype on both machines
+The ndarray should be the allocated to be same size and datatype on both machines
 (this is not checked).  The method does nothing if executed on a process which
 is neither the source or the destination.  => may be used in place of "," for readability.
 
 =for usage
 
 	# usage
-	$piddle->move($source_processor , $dest_processor);
+	$pdl->move($source_processor , $dest_processor);
 
 =for example
 
@@ -159,44 +159,44 @@ is neither the source or the destination.  => may be used in place of "," for re
 
 sub PDL::move
 {
-	# $piddle->move( 0 => 1 );
+	# $pdl->move( 0 => 1 );
 	@_ == 3 or die "must call move method with two arguments\n";
-	my ($piddle,$source,$dest) = @_;
+	my ($pdl,$source,$dest) = @_;
 	return if $source == $dest;
 	my $rank = get_rank();
 	#use tag 42
-	xs_send($$piddle,$dest,42) 	if $rank == $source;
-	xs_receive($$piddle,$source,42) 	if $rank == $dest;
+	xs_send($$pdl,$dest,42) 	if $rank == $source;
+	xs_receive($$pdl,$source,42) 	if $rank == $dest;
 }
 
 =head2 send / receive
 
 =for ref
 
-You can use send and receive to move piddles around by yourself, although
+You can use send and receive to move ndarrays around by yourself, although
 I really recommend using C<move> instead.
 
 =for usage
 
-	$piddle->send($dest,$tag,$comm);   # $tag and $comm are optional
-	$piddle->receive($source,$tag,$comm);  # dido
+	$pdl->send($dest,$tag,$comm);   # $tag and $comm are optional
+	$pdl->receive($source,$tag,$comm);  # ditto
 
 =cut
 
 sub PDL::send
 {
-	my ($piddle,$dest) = @_;
+	my ($pdl,$dest) = @_;
 	my $tag = $_[2] || 0;
-	xs_send($$piddle,$dest,$tag,$_[3]) if $_[3];
-	xs_send($$piddle,$dest,$tag)  if not  $_[3];
+	xs_send($$pdl,$dest,$tag,$_[3]) if $_[3];
+	xs_send($$pdl,$dest,$tag)  if not  $_[3];
 }
 
 sub PDL::receive
 {
-	my ($piddle,$source) = @_;
+	my ($pdl,$source) = @_;
 	my $tag = $_[2] || 0;
-	xs_receive($$piddle,$source,$tag,$_[3]) if $_[3];
-	xs_receive($$piddle,$source,$tag)  if not  $_[3];
+	xs_receive($$pdl,$source,$tag,$_[3]) if $_[3];
+	xs_receive($$pdl,$source,$tag)  if not  $_[3];
 }
 
 
@@ -204,15 +204,15 @@ sub PDL::receive
 
 =for ref
 
-Piddle method which copies the value at the root process to all of the
+PDL method which copies the value at the root process to all of the
 other processes in the communicator.  The root defaults to 0 if not
-specified and the communicator to MPI_COMM_WORLD.  Piddles should
+specified and the communicator to MPI_COMM_WORLD.  NDarrays should
 be pre-allocated to be the same size and datatype on all processes.
 
 =for usage
 
 	# usage
-	$piddle->broadcast($root,$comm);  # $root and $comm optional
+	$pdl->broadcast($root,$comm);  # $root and $comm optional
 
 =for example
 	
@@ -224,15 +224,15 @@ be pre-allocated to be the same size and datatype on all processes.
 
 sub PDL::broadcast
 {
-	my $piddle=shift;
-	xs_broadcast($$piddle,@_);
+	my $pdl=shift;
+	xs_broadcast($$pdl,@_);
 }
 
 =head2 send_nonblocking / receive_nonblocking
 
 =for ref
 
-These piddle methods initiate communication and return before that
+These PDL methods initiate communication and return before that
 communication is completed.  They return a request object which can
 be checked for completion or waited on.  Data at source and dest
 should be pre-allocated to have the same size and datatype.
@@ -240,8 +240,8 @@ should be pre-allocated to have the same size and datatype.
 =for usage
 
 	# $tag and $comm are optional arguments.
-	$request = $piddle->send_nonblocking($dest_proc,$tag,$comm);
-	$request = $piddle->receive_nonblocking($dest_proc,$tag,$comm);
+	$request = $pdl->send_nonblocking($dest_proc,$tag,$comm);
+	$request = $pdl->receive_nonblocking($dest_proc,$tag,$comm);
 	...
 	$request->wait();  # blocks until the communication is completed.
 		or
@@ -259,15 +259,15 @@ should be pre-allocated to have the same size and datatype.
 =cut
 sub PDL::send_nonblocking
 {
-	my $piddle=shift;
-	my $request = xs_send_nonblocking($$piddle,@_);
+	my $pdl=shift;
+	my $request = xs_send_nonblocking($$pdl,@_);
 	return bless \$request, "PDL::Parallel::MPI::request";
 }
 
 sub PDL::receive_nonblocking
 {
-	my $piddle=shift;
-	my $request = xs_receive_nonblocking($$piddle,@_);
+	my $pdl=shift;
+	my $request = xs_receive_nonblocking($$pdl,@_);
 	return bless \$request, "PDL::Parallel::MPI::request";
 }
 
@@ -321,15 +321,15 @@ sub get_status {
 
 =for ref
 
-C<mpi_rotate> is a piddle method which should be executed at the same time
-on all processors.  For each process, it moves the entire piddle to the next
+C<mpi_rotate> is a PDL method which should be executed at the same time
+on all processors.  For each process, it moves the entire ndarray to the next
 process.  This movement is (inefficently) done in place by default, or you can
 specify a destination.
 
 =for usage
 
-	$piddle->mpi_rotate(
-		dest => $dest_piddle,	# optional
+	$pdl->mpi_rotate(
+		dest => $dest_pdl,	# optional
 		offset => $offset,	# optional, defaults to +1
 	);
 
@@ -339,18 +339,18 @@ specify a destination.
 
 sub PDL::mpi_rotate # the method 'rotate' was taken
 {
-	my ($piddle,$source,$dest,$rank,$population,$r_send,$r_receive,%args,$offset);
+	my ($pdl,$source,$dest,$rank,$population,$r_send,$r_receive,%args,$offset);
 
-	$piddle=shift;
+	$pdl=shift;
 	%args = @_;
 	$offset = $args{'offset'} || 1;
 
 	if (ref $args{'dest'} eq 'PDL') {
-		$source = $piddle;
+		$source = $pdl;
 		$dest   = $args{'dest'};
 	} else {
-		$source = $piddle->copy();
-		$dest   = $piddle;
+		$source = $pdl->copy();
+		$dest   = $pdl;
 	}
 	$rank       = get_rank();
 	$population = comm_size();
@@ -365,27 +365,27 @@ sub PDL::mpi_rotate # the method 'rotate' was taken
 
 =for ref
 
-Takes a piddle and splits its data onto all of the processors.
-This would take an n-dimensional piddle on the root and turn
-it into an n-1 dimensional piddle on all processors.
-It may be called as a piddle method, which is equivilant to
+Takes an ndarray and splits its data onto all of the processors.
+This would take an ndarray on the root and turn
+it into an n-1 dimensional ndarray on all processors.
+It may be called as a PDL method, which is equivilant to
 simply specifing the 'source' argument.
 On the root, one must specify the source.  On all other procs,
 one may also pass a 'source' argument to allow scatter to grok
-the size of the destination piddle to allocate.  Alternatively
-on the non-root procs one may specify the dest piddle explicitly,
-or simply specify the dimensions of the destionation piddle.
+the size of the destination ndarray to allocate.  Alternatively
+on the non-root procs one may specify the dest ndarray explicitly,
+or simply specify the dimensions of the destionation ndarray.
 
 
 =for usage
 
 	# usage (all arguments are optional, but see above).
-	# may be used as a piddle method, which simply sets the
+	# may be used as a PDL method, which simply sets the
 	# source argument.
 	
-	$dest_piddle = scatter(
-		source => $src_piddle,
-		dest   => $dest_piddle,
+	$dest_pdl = scatter(
+		source => $src_pdl,
+		dest   => $dest_pdl,
 		dims   => $array_ref,
 		root   => $root_proc,      # root defaults to 0.
 		comm   => $comm,           # defaults to MPI_COMM_WORLD
@@ -423,9 +423,9 @@ sub scatter
 
 =for ref
 
-C<gather> is the opposite of C<scatter>.  Using it as a piddle method
-simply specifies the source.  If called on an n dimensional piddle on
-all procs, the root will contain an n+1 dimensional piddle on
+C<gather> is the opposite of C<scatter>.  Using it as a PDL method
+simply specifies the source.  If called on an n dimensional ndarray on
+all procs, the root will contain an n+1 dimensional ndarray on
 completion.
 
 
@@ -441,8 +441,8 @@ completion.
 
 	# usage
 	gather(
-		source => $src_piddle,
-		dest   => $dest_piddle,  # only used at root, extrapolated from source if not specified.
+		source => $src_pdl,
+		dest   => $dest_pdl,  # only used at root, extrapolated from source if not specified.
 		root   => $root_proc,    # defaults to 0
 		comm   => $comm,         # defaults to MPI_COMM_WORLD
 	);
@@ -529,10 +529,10 @@ sub allgather
 =for usage
 
 	# usage
-	# calling as piddle method simply sets the source argument.
-	$dest_piddle = alltoall(
-		source => $src_piddle,
-		dest   => $dest_piddle,  # created for you if not passed.
+	# calling as PDL method simply sets the source argument.
+	$dest_pdl = alltoall(
+		source => $src_pdl,
+		dest   => $dest_pdl,  # created for you if not passed.
 		comm   => $comm,         # defaults to MPI_COMM_WORLD.
 	);
 
@@ -576,10 +576,10 @@ C<+ * max min & | ^ and or xor>.
 
 =for usage
 
-	# usage  (also as piddle method; source is set)
-	$dest_piddle = reduce(
-		source => $src_piddle,
-		dest   => $dest_piddle,  # signifigant only at root & created for you if not specified
+	# usage  (also as PDL method; source is set)
+	$dest_pdl = reduce(
+		source => $src_pdl,
+		dest   => $dest_pdl,  # signifigant only at root & created for you if not specified
 		root   => $root,         # defaults to 0
 		op     => $op,           # defaults to '+'
 		comm   => $comm,         # defaults to MPI_COMM_WORLD
@@ -624,10 +624,10 @@ Just like reduce except that the result is put on all the processes.
 
 =for usage
 
-	# usage  (also as piddle method; source is set)
-	$dest_piddle = allreduce(
-		source => $src_piddle,
-		dest   => $dest_piddle,  # created for you if not specified
+	# usage  (also as PDL method; source is set)
+	$dest_pdl = allreduce(
+		source => $src_pdl,
+		dest   => $dest_pdl,  # created for you if not specified
 		root   => $root,         # defaults to 0
 		op     => $op,           # defaults to '+'
 		comm   => $comm,         # defaults to MPI_COMM_WORLD
@@ -676,10 +676,10 @@ C<+ * max min & | ^ and or xor>.
 
 =for usage
 
-	# usage  (also as piddle method; source is set)
-	$dest_piddle = scan(
-		source => $src_piddle,
-		dest   => $dest_piddle,  # created for you if not specified
+	# usage  (also as PDL method; source is set)
+	$dest_pdl = scan(
+		source => $src_pdl,
+		dest   => $dest_pdl,  # created for you if not specified
 		root   => $root,         # defaults to 0
 		op     => $op,           # defaults to '+'
 		comm   => $comm,         # defaults to MPI_COMM_WORLD
@@ -721,11 +721,11 @@ distribution (if you want; defaults to uniform).
 
 =for usage
 
-	# usage  (also as piddle method; source is set)
-	$dest_piddle = reduce_and_scatter(
-		source => $src_piddle,
-		dest   => $dest_piddle,             # created for you if not specified.
-		recv_count => $recv_count_piddle    # 1D int piddle.  put $r[$i] elements on proc $i.
+	# usage  (also as PDL method; source is set)
+	$dest_pdl = reduce_and_scatter(
+		source => $src_pdl,
+		dest   => $dest_pdl,             # created for you if not specified.
+		recv_count => $recv_count_pdl    # 1D int ndarray.  put $r[$i] elements on proc $i.
 		op     => $op,                      # defaults to '+'
 		comm   => $comm,                    # defaults to MPI_COMM_WORLD
 	);
@@ -777,51 +777,51 @@ sub reduce_and_scatter
 
 sub PDL::reduce_and_scatter
 {
-	my $piddle=shift;
-	reduce_and_scatter(source=>$piddle,@_);
+	my $pdl=shift;
+	reduce_and_scatter(source=>$pdl,@_);
 }
 
 sub PDL::scan
 {
-	my $piddle=shift;
-	scan(source=>$piddle,@_);
+	my $pdl=shift;
+	scan(source=>$pdl,@_);
 }	
 
 sub PDL::allreduce
 {
-	my $piddle=shift;
-	allreduce(source=>$piddle,@_);
+	my $pdl=shift;
+	allreduce(source=>$pdl,@_);
 }
 
 sub PDL::reduce
 {
-	my $piddle=shift;
-	reduce(source=>$piddle,@_);
+	my $pdl=shift;
+	reduce(source=>$pdl,@_);
 }
 
 sub PDL::alltoall
 {
-	my $piddle=shift;
-	alltoall(source=>$piddle, @_);
+	my $pdl=shift;
+	alltoall(source=>$pdl, @_);
 }
 
 sub PDL::allgather
 {
-	my $piddle=shift;
-	allgather(source=>$piddle, @_);
+	my $pdl=shift;
+	allgather(source=>$pdl, @_);
 }
 
 
 sub PDL::scatter
 {
-	my $piddle=shift;
-	scatter(source => $piddle, @_);
+	my $pdl=shift;
+	scatter(source => $pdl, @_);
 }
 
 sub PDL::gather
 {
-	my $piddle=shift;
-	gather(source => $piddle, @_);
+	my $pdl=shift;
+	gather(source => $pdl, @_);
 }
 
 my %constants = qw(MPI_2COMPLEX            MPI_Datatype
@@ -906,8 +906,6 @@ my @funcs =     qw(&MPI_Send &MPI_Recv &MPI_Barrier &MPI_Bcast &MPI_Comm_size
 	scan
 	/);
 
-# Preloaded methods go here.
-
 1;
 
 __END__
@@ -924,16 +922,16 @@ responsibility for the damage/destruction of your data/computer/sanity.
 
 =head2 indexing
 
-Currently there is no support for any sort of indexing/dataflow/child piddles.
+Currently there is no support for any sort of indexing/dataflow/child ndarray.
 Ideally one would like to say:
 
-	$piddle->diagonal(0,1)->move(0 => 1);
+	$pdl->diagonal(0,1)->move(0 => 1);
 
 But currently one must say:
 
-	$tmp = $piddle->diagonal(0,1)->copy;
+	$tmp = $pdl->diagonal(0,1)->copy;
 	$tmp->move( 0 => 1);
-	$piddle->diagonal(0,1) .= $tmp;
+	$pdl->diagonal(0,1) .= $tmp;
 
 I believe the former behavior to be possible to implement.
 I plan to do so once I reach a sufficent degree of enlightenment.

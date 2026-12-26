@@ -3,8 +3,8 @@ use warnings;
 use PDL;
 
 sub PDL::ss {
-	my $piddle= shift;
-	sum(($piddle - $piddle->avg) **2);
+	my $pdl= shift;
+	sum(($pdl - $pdl->avg) **2);
 }
 
 sub lm {
@@ -56,14 +56,14 @@ sub adj {
 
 sub PDL::put {
 	@_ == 2 or die;
-	my $piddle =shift;
+	my $pdl =shift;
 
 	if (ref $_[0] eq 'GLOB') 
 	{
 		my $fh = shift;
-		for my $row (0 .. $piddle->getdim(1)-1) {
-			for my $column (0 .. $piddle->getdim(0)-1) {
-				printf $fh "%f ", $piddle->at($column,$row);
+		for my $row (0 .. $pdl->getdim(1)-1) {
+			for my $column (0 .. $pdl->getdim(0)-1) {
+				printf $fh "%f ", $pdl->at($column,$row);
 			}
 			print $fh "\n";
 		}
@@ -74,7 +74,7 @@ sub PDL::put {
 	{
 		my $filename=shift;
 		open OUTPUT, ">$filename" or die $!;
-		$piddle->put(\*OUTPUT);
+		$pdl->put(\*OUTPUT);
 		close OUTPUT;
 	}
 

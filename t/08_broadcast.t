@@ -18,9 +18,9 @@ use Data::Dumper;
 MPI_Init();
 $rank = get_rank();
 $a=$rank * ones(2);
-print "rank = $rank piddle=$a\n";
+print "rank = $rank pdl=$a\n";
 $a->broadcast(3);
-print "rank = $rank piddle=$a\n";
+print "rank = $rank pdl=$a\n";
 print (sum($a) == 6 ? "ok 1\n" : "nok 2\n") if $rank == 0;
 MPI_Finalize();
 

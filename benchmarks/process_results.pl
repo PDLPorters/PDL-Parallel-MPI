@@ -19,8 +19,8 @@ sub show
 sub PDL::grok
 {
 	my ($mean,$rms,$x,$const,$result,$X);
-	my $piddle=shift;
-	($mean,$rms) = statsover($piddle);
+	my $pdl=shift;
+	($mean,$rms) = statsover($pdl);
 	$x = sequence($mean->getdim(0));
 	$x = 2 ** $x ; 
 	$const = ones($x->getdim(0));
