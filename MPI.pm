@@ -906,12 +906,6 @@ But currently one must say:
 I believe the former behavior to be possible to implement.
 I plan to do so once I reach a sufficent degree of enlightenment.
 
-=head2 distributed data
-
-One might wish to use their own personal massively parallel supercomputer interactively
-with the pdl shell (perldl).  This would require master/slave interactions and
-a distributed data model.
-
 =head1 AUTHOR
 
 Darin McGill
