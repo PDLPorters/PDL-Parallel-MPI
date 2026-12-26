@@ -459,8 +459,8 @@ sub gather
 		}
 	}
 
-	if ($args{'comm'}) 	{xs_gather($$source,$$dest,$root_proc,$args{'comm'})}
-	else 				{xs_gather($$source,$$dest,$root_proc)}
+	if ($args{'comm'}) 	{MPI_Gather($$source,$$dest,$root_proc,$args{'comm'})}
+	else 				{MPI_Gather($$source,$$dest,$root_proc)}
 	return $dest;
 }
 
