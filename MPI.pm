@@ -97,12 +97,13 @@ use vars qw($VERSION @ISA %EXPORT_TAGS @EXPORT_OK
 
 Typically one would invoke a MPI program using mpirun,
 which comes with your MPI compiler.
-This function simply a dirty hack which makes
-a script to invoke itself using that program.
+This function is simply a shortcut which makes
+a script invoke itself using that program. It returns a value that
+indicates an error (true) or normal execution (false).
 
 =for usage
 
-	mpirun($number_of_processes);
+	die unless mpirun($number_of_processes);
 
 =cut
 
@@ -113,6 +114,23 @@ sub mpirun {
 		print STDERR "mpirun error\n" if $ret;
 		exit;
 	}
+}
+
+=head2 in_mpi
+
+=for ref
+
+Utility function for a script to detect whether it is being run by L</mpirun>.
+
+=cut
+
+sub in_mpi {
+  return scalar grep defined $ENV{$_}, qw(
+    OMPI_COMM_WORLD_RANK
+    PMI_RANK
+    PMIX_RANK
+    MV2_COMM_WORLD_RANK
+  );
 }
 
 $VERSION = 0.02;
@@ -864,6 +882,7 @@ my @funcs = qw(
   MPI_Comm_rank MPI_Wtime MPI_Wtick MPI_Init MPI_Finalize MPI_Initialized
   MPI_Abort MPI_Reduce MPI_Allreduce MPI_Scatter MPI_Gather MPI_Sendrecv
   MPI_Allgather
+  mpirun in_mpi
 );
 
 @EXPORT = (
