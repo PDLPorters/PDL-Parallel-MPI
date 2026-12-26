@@ -221,7 +221,7 @@ be pre-allocated to be the same size and datatype on all processes.
 sub PDL::broadcast
 {
 	my $pdl=shift;
-	xs_broadcast($$pdl,@_);
+	MPI_Bcast($$pdl,@_);
 }
 
 =head2 send_nonblocking / receive_nonblocking
