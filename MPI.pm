@@ -400,8 +400,8 @@ sub scatter
 		$dest=main::zeroes(@dims);
 	}
 
-	if ($args{'comm'}) 	{xs_scatter($$source,$$dest,$root_proc,$args{'comm'})}
-	else 				{xs_scatter($$source,$$dest,$root_proc)}
+	if ($args{'comm'}) 	{MPI_Scatter($$source,$$dest,$root_proc,$args{'comm'})}
+	else 				{MPI_Scatter($$source,$$dest,$root_proc)}
 	return $dest;
 }
 

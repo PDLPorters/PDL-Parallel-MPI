@@ -126,7 +126,7 @@ MPI_Bcast(SV * sv,int root=0, MPI_Comm comm = MPI_COMM_WORLD)
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Bcast",retval);
 
 void
-xs_scatter(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WORLD)
+MPI_Scatter(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
 		int rank;
 		pdl * source_pdl;
@@ -155,7 +155,7 @@ xs_scatter(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WO
 			 source_data, dest_pdl->nvals, sendtype,
 			 dest_pdl->data,   dest_pdl->nvals, pdl_mpi_typemap(dest_pdl->datatype),
 				root, comm);
-		MPIpm_errhandler("scatter-MPI_Scatter", err_code);
+		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Scatter", err_code);
 
 void
 MPI_Gather(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WORLD)
@@ -705,51 +705,6 @@ MPI_Allreduce(sendref, recvref, count, datatype, op, comm)
 	  free(sendbuf);
 	  free(recvbuf);
 	  MPIpm_errhandler("MPI_Allreduce",ret);
-	}
-
-int
-MPI_Scatter(sendref, sendcnt, sendtype, recvref, recvcnt, recvtype, root, comm)
-	SV *    sendref
-        int     sendcnt
-        MPI_Datatype 	sendtype
-	SV *    recvref
-        int     recvcnt
-        MPI_Datatype 	recvtype
-	int	root
-	MPI_Comm	comm
-      PREINIT:
-        void* sendbuf, *recvbuf;
-        int ret;
-      CODE:
-	if (! SvROK(sendref) || ! SvROK(recvref))
-            croak("MPI_Scatter: First and Fourth arguments must be references!");
-	if (SvTYPE(SvRV(sendref)) == SVt_PVAV)
-        {
-            int rank,len;
-            MPI_Comm_rank(comm, &rank);
-            if(rank == root)
-		len = MPIpm_packarray(&sendbuf, (AV*)SvRV(sendref), sendtype,0);
-	    recvbuf = (void*) malloc(MPIpm_bufsize(recvtype,recvcnt));
-	    ret = MPI_Scatter(sendbuf,sendcnt,sendtype,recvbuf,recvcnt,recvtype,root,comm);
-	    if(SvTYPE(SvRV(recvref)) == SVt_PVAV) {
-		AV *recv = (AV*) SvRV(recvref);
-		MPIpm_unpackarray(recvbuf,&recv,recvtype,recvcnt);
-            } else {
-		SV *recv = (SV*) SvRV(recvref);
-		MPIpm_unpackscalar(recvbuf,recv,recvtype);
-            }
-	    MPIpm_errhandler("MPI_Scatter",ret);
-	} else {
-	  sendbuf = (void*)calloc(MPIpm_bufsize(sendtype,sendcnt)+1,1);
-	  recvbuf = (void*)calloc(MPIpm_bufsize(recvtype,recvcnt)+1,1);
-	  MPIpm_packscalar(sendbuf,SvRV(sendref),sendtype);
-	  ret = MPI_Scatter(sendbuf,sendcnt,sendtype,recvbuf,recvcnt,recvtype,root,comm);
-	  MPIpm_unpackscalar(recvbuf,SvRV(recvref),recvtype);
-#ifdef WHY_DOES_THIS_MAKE_IT_SEGFAULT
-	  free(sendbuf);
-	  free(recvbuf);
-#endif
-	  MPIpm_errhandler("MPI_Scatter",ret);
 	}
 
 void
