@@ -19,7 +19,81 @@
 
 /*#define  ARGV_DEBUG*/
 
-#include "utils.c"
+void MPIpm_errhandler(char* func, int mpi_errno) {
+  char buf[1024];
+  SV *sv_errno, *sv_errstr;
+  switch (mpi_errno) {
+  case MPI_SUCCESS:
+    return;
+  case MPI_ERR_BUFFER:
+    sprintf(buf,"%s: MPI_ERR_BUFFER: Invald buffer pointer",func);
+    break;
+  case MPI_ERR_COUNT:
+    sprintf(buf,"%s: MPI_ERR_COUNT: Invalid count argument",func);
+    break;
+  case MPI_ERR_TYPE:
+    sprintf(buf,"%s: MPI_ERR_TYPE: Invalid datatype argument",func);
+    break;
+  case MPI_ERR_TAG:
+    sprintf(buf,"%s: MPI_ERR_TAG: Invalid tag argument",func);
+    break;
+  case MPI_ERR_COMM:
+    sprintf(buf,"%s: MPI_ERR_COMM: Invalid Communicator",func);
+    break;
+  case MPI_ERR_RANK:
+    sprintf(buf,"%s: MPI_ERR_RANK: Invalid rank",func);
+    break;
+  case MPI_ERR_ROOT:
+    sprintf(buf,"%s: MPI_ERR_ROOT: Invalid root",func);
+    break;
+  case MPI_ERR_GROUP:
+    sprintf(buf,"%s: MPI_ERR_GROUP: Null group passed to function",func);
+    break;
+  case MPI_ERR_OP:
+    sprintf(buf,"%s: MPI_ERR_OP: Invalid operation",func);
+    break;
+  case MPI_ERR_TOPOLOGY:
+    sprintf(buf,"%s: MPI_ERR_TOPOLOGY: Invalid topology",func);
+    break;
+  case MPI_ERR_DIMS:
+    sprintf(buf,"%s: MPI_ERR_DIMS: Invalid dimension argument",func);
+    break;
+  case MPI_ERR_ARG:
+    sprintf(buf,"%s: MPI_ERR_ARG: Invalid argument",func);
+    break;
+  case MPI_ERR_UNKNOWN:
+    sprintf(buf,"%s: MPI_ERR_UNKNOWN: Unknown error",func);
+    break;
+  case MPI_ERR_TRUNCATE:
+    sprintf(buf,"%s: MPI_ERR_TRUNCATE: message truncated on receive",func);
+    break;
+  case MPI_ERR_OTHER:
+    sprintf(buf,"%s: MPI_ERR_OTHER: other error",func);
+    break;
+  case MPI_ERR_INTERN:
+    sprintf(buf,"%s: MPI_ERR_INTERN: internal error code",func);
+    break;
+  case MPI_ERR_IN_STATUS:
+    sprintf(buf,"%s: MPI_ERR_IN_STATUS: look in status for error value",func);
+    break;
+  case MPI_ERR_PENDING:
+    sprintf(buf,"%s: MPI_ERR_PENDING: pending request",func);
+    break;
+  case MPI_ERR_REQUEST:
+    sprintf(buf,"%s: MPI_ERR_REQUEST: illegal mpi_request handle",func);
+    break;
+  default:
+    sprintf(buf,"%s: MPI Error %d occurred",func,errno);
+    break;
+  }
+  sv_errno = perl_get_sv("$MPI:errno", TRUE);
+  sv_errstr = perl_get_sv("$MPI:errstr", TRUE);
+  sv_setiv(sv_errno,mpi_errno);
+  sv_setpv(sv_errstr,buf);
+  if (SvTRUE(perl_get_sv("$MPI::exceptions", TRUE))) {
+    die(buf);
+  }
+}
 
 /* don't ask- mpicc hoses up these definitions */
 #undef VERSION
