@@ -158,7 +158,7 @@ xs_scatter(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WO
 		MPIpm_errhandler("scatter-MPI_Scatter", err_code);
 
 void
-xs_gather(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WORLD)
+MPI_Gather(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
 		int rank;
 		pdl * source_pdl;
@@ -184,7 +184,7 @@ xs_gather(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WOR
 			 source_pdl->data, source_pdl->nvals, pdl_mpi_typemap(source_pdl->datatype),
 			 dest_data,  source_pdl->nvals , desttype,
 				root, comm);
-		MPIpm_errhandler("gather-MPI_Gather", err_code);
+		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Gather", err_code);
 
 void
 xs_allgather(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
@@ -750,37 +750,6 @@ MPI_Scatter(sendref, sendcnt, sendtype, recvref, recvcnt, recvtype, root, comm)
 	  free(recvbuf);
 #endif
 	  MPIpm_errhandler("MPI_Scatter",ret);
-	}
-
-int
-MPI_Gather(sendref, sendcnt, sendtype, recvref, recvcnt, recvtype, root, comm)
-	SV *    sendref
-        int     sendcnt
-        MPI_Datatype 	sendtype
-	SV *    recvref
-        int     recvcnt
-        MPI_Datatype 	recvtype
-	int	root
-	MPI_Comm	comm
-      PREINIT:
-        void* sendbuf, *recvbuf;
-        int ret;
-      CODE:
-	if (! SvROK(sendref) || ! SvROK(recvref))
-            croak("MPI_Gather: First and Fourth arguments must be references!");
-	if (SvTYPE(SvRV(sendref)) == SVt_PVAV ||
-            SvTYPE(SvRV(recvref)) == SVt_PVAV)
-	{
-	    croak("MPI_Gather: Arrays are not implemented yet.");
-	} else {
-	  sendbuf = (void*)malloc(MPIpm_bufsize(sendtype,sendcnt));
-	  recvbuf = (void*)malloc(MPIpm_bufsize(recvtype,recvcnt));
-	  MPIpm_packscalar(sendbuf,SvRV(sendref),sendtype);
-	  ret = MPI_Gather(sendbuf,sendcnt,sendtype,recvbuf,recvcnt,recvtype,root,comm);
-	  MPIpm_unpackscalar(recvbuf,SvRV(recvref),recvtype);
-	  free(sendbuf);
-	  free(recvbuf);
-	  MPIpm_errhandler("MPI_Gather",ret);
 	}
 
 void
