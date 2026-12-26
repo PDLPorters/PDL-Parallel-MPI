@@ -64,7 +64,7 @@ print map {
     my ($type, $sym) = split;
     my $sv = $type eq "IV"
       ? "newSViv((IV)$sym)"
-      : qq{sv_setref_pv(newSV(0), "${type}Ptr", (void *)(uintptr_t)$sym)};
+      : qq{sv_setref_pv(newSV(0), "$type", (void *)(uintptr_t)$sym)};
     "#ifdef $sym\n  newCONSTSUB(stash, \"$sym\", $sv);\n#endif\n";
 } <>;
 EOF
