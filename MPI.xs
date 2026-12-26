@@ -172,7 +172,9 @@ MPI_Recv(pdl *p,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 		MPI_Recv(p->data,p->nvals, pdl_mpi_typemap(p->datatype),
 				source,tag,comm,&status);
 		MPIpm_errhandler("&PDL::Parallel::MPI::receive",retval);
-		XPUSHs(sv_2mortal(newSViv(status.count)));
+		int bytes = 0;
+		MPI_Get_count(&status, MPI_BYTE, &bytes);
+		XPUSHs(sv_2mortal(newSViv(bytes)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_SOURCE)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_TAG)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
@@ -374,7 +376,9 @@ request_wait(MPI_Request * request)
 		MPI_Status status;
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Wait",
 			MPI_Wait(  (MPI_Request *)  request,&status));
-		XPUSHs(sv_2mortal(newSViv(status.count)));
+		int bytes = 0;
+		MPI_Get_count(&status, MPI_BYTE, &bytes);
+		XPUSHs(sv_2mortal(newSViv(bytes)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_SOURCE)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_TAG)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
@@ -386,7 +390,9 @@ request_test(MPI_Request * request)
 		MPI_Status status;
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Test",
 			MPI_Test(  (MPI_Request *)  request,&ret,&status));
-		XPUSHs(sv_2mortal(newSViv(status.count)));
+		int bytes = 0;
+		MPI_Get_count(&status, MPI_BYTE, &bytes);
+		XPUSHs(sv_2mortal(newSViv(bytes)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_SOURCE)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_TAG)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
@@ -552,7 +558,9 @@ MPI_Sendrecv(pdl * send_pdl, int dest, int sendtag, pdl * recv_pdl, int source, 
 			 comm,
                          &status);
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Sendrecv", err_code);
-		XPUSHs(sv_2mortal(newSViv(status.count)));
+		int bytes = 0;
+		MPI_Get_count(&status, MPI_BYTE, &bytes);
+		XPUSHs(sv_2mortal(newSViv(bytes)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_SOURCE)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_TAG)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
