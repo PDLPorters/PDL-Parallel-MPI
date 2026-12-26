@@ -905,13 +905,13 @@ similar to diagrams found in MPI-The Complete Reference.
 
 =head1 SEE ALSO
 
-The PDL home page:
-http://pdl.perl.org
+The PDL home page: L<https://pdl.perl.org>
 
-The Perl module Parallel::MPI.
+The Perl module L<Parallel::MPI>, for Perl arrays-of-arrays, but
+be careful of ragged lengths.
 
 The Message Passing Interface:
-http://www.mpi-forum.org/
+L<https://www.mpi-forum.org/>
 
 =head1 COPYING
 
