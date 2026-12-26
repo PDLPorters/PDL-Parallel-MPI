@@ -595,8 +595,8 @@ sub reduce
 		$dest = \0;
 	}
 
-	if ($args{'comm'}) 	{ xs_reduce($$source,$$dest,$op,$root,$args{'comm'});}
-	else				{ xs_reduce($$source,$$dest,$op,$root);}
+	if ($args{'comm'}) 	{ MPI_Reduce($$source,$$dest,$op,$root,$args{'comm'});}
+	else				{ MPI_Reduce($$source,$$dest,$op,$root);}
 	return $dest;
 }
 

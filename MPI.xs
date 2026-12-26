@@ -226,7 +226,7 @@ xs_alltoall(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Alltoall", err_code);
 
 void
-xs_reduce(SV * source_sv, SV * dest_sv, char * op="+", int root=0,  MPI_Comm comm=MPI_COMM_WORLD)
+MPI_Reduce(SV * source_sv, SV * dest_sv, char * op="+", int root=0,  MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
 		pdl * source_pdl;
 		pdl * dest_pdl;
@@ -650,35 +650,6 @@ MPI_Abort(comm, errorcode)
 	int	errorcode
       CODE:
 	MPIpm_errhandler("MPI_Abort", MPI_Abort(comm,errorcode));
-
-int
-MPI_Reduce(sendref, recvref, count, datatype, op, root, comm)
-	SV *	sendref
-	SV *	recvref
-	int	count
-	MPI_Datatype	datatype
-	MPI_Op	op
-	int	root
-	MPI_Comm	comm
-      PREINIT:
-        void* sendbuf, *recvbuf;
-        int ret;
-      CODE:
-	if (! SvROK(sendref) || ! SvROK(recvref))
-            croak("MPI_Reduce: First two arguments must be references!");
-	if (SvTYPE(SvRV(sendref)) == SVt_PVAV ||
-            SvTYPE(SvRV(recvref)) == SVt_PVAV) {
-	  croak("MPI_Reduce: Arrays are not yet implemented");
-	} else {
-	  sendbuf = (void*)malloc(MPIpm_bufsize(datatype,count));
-	  recvbuf = (void*)malloc(MPIpm_bufsize(datatype,count));
-	  MPIpm_packscalar(sendbuf,SvRV(sendref),datatype);
-	  ret = MPI_Reduce(sendbuf,recvbuf,count,datatype,op,root,comm);
-	  MPIpm_unpackscalar(recvbuf,SvRV(recvref),datatype);
-	  free(sendbuf);
-	  free(recvbuf);
-	  MPIpm_errhandler("MPI_Reduce",ret);
-	}
 
 void
 MPI_Sendrecv(SV * send_sv, int dest, int sendtag, SV * recv_sv, int source, int recvtag, MPI_Comm comm=MPI_COMM_WORLD)
