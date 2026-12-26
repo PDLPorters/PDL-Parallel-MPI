@@ -16,7 +16,7 @@ use PDL::Parallel::MPI;
 use Data::Dumper;
 
 MPI_Init();
-$rank = get_rank();
+$rank = MPI_Comm_rank();
 $a=$rank * ones(2);
 print "rank = $rank pdl=$a\n";
 $a->broadcast(3);

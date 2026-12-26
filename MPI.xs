@@ -80,24 +80,15 @@ BOOT:
   HV *stash = gv_stashpv("PDL::Parallel::MPI", GV_ADD);
 #include "mpi_const.inc"
 
-int
-get_rank(MPI_Comm comm = MPI_COMM_WORLD)
-      CODE:
-        MPIpm_errhandler("MPI_Comm_rank", MPI_Comm_rank(comm,&RETVAL));
-      OUTPUT:
-        RETVAL
-
 void
 xs_send(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
 		pdl *p;
-		double * the_data;
 		int retval;
 	CODE:
 		p = (pdl *) SvIV(sv);
 		PDL_CHKMAGIC(p);
-		the_data = (double *) p->data;
-		retval = MPI_Send(the_data,p->nvals, pdl_mpi_typemap(p->datatype),dest,tag,comm);
+		retval = MPI_Send(p->data,p->nvals, pdl_mpi_typemap(p->datatype),dest,tag,comm);
 		MPIpm_errhandler("&PDL::Parallel::MPI::send",retval);
 
 void
@@ -194,7 +185,6 @@ xs_gather(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WOR
 			 dest_data,  source_pdl->nvals , desttype,
 				root, comm);
 		MPIpm_errhandler("gather-MPI_Gather", err_code);
-
 
 void
 xs_allgather(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
@@ -404,11 +394,8 @@ MPI_Comm_size(comm)
 int
 MPI_Comm_rank(comm)
 	MPI_Comm	comm
-      PREINIT:
-        int d;
       CODE:
-        MPIpm_errhandler("MPI_Comm_rank", MPI_Comm_rank(comm,&d));
-	RETVAL = d;
+        MPIpm_errhandler("MPI_Comm_rank", MPI_Comm_rank(comm,&RETVAL));
       OUTPUT:
         RETVAL
 

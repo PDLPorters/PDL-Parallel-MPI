@@ -4,7 +4,7 @@ use PDL::Parallel::MPI;
 MPI_Init();
 $how_many=18;
 $nk= 10;
-$rank = get_rank();
+$rank = MPI_Comm_rank();
 $ts=sequence($how_many);
 $test_sizes = 2 ** $ts;
 

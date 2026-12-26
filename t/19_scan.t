@@ -7,7 +7,7 @@ use PDL::Parallel::MPI;
 mpirun(4);
 
 MPI_Init();
-$rank = get_rank();
+$rank = MPI_Comm_rank();
 $a=$rank * (sequence(4)+1);
 
 $b=$a->scan; #use default op=>'+'

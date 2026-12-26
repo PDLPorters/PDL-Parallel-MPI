@@ -15,7 +15,7 @@ use PDL;
 use PDL::Parallel::MPI;
 
 MPI_Init();
-$rank = get_rank();
+$rank = MPI_Comm_rank();
 $a=$rank * ones(2);
 $b=$rank * ones(2);
 print "rank = $rank $a $b \n";
