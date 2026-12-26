@@ -23,10 +23,10 @@ $p = MPI_Comm_size(MPI_COMM_WORLD);
 #print "pid = $$, rank = $my_rank\n";
 $tag = 0;
 if ($my_rank != 0) {
-    $message = 31337;
+    $message = long(31337);
     $dest = 0;
     
-    MPI_Send(\$message, 1, MPI_INT, $dest, $tag, MPI_COMM_WORLD);
+    MPI_Send($$message, $dest, $tag, MPI_COMM_WORLD);
 } else { 
     # my_rank == 0
     for $source (1..$p-1) {

@@ -162,7 +162,7 @@ sub PDL::move
 	return if $source == $dest;
 	my $rank = MPI_Comm_rank();
 	#use tag 42
-	xs_send($$pdl,$dest,42) 	if $rank == $source;
+	MPI_Send($$pdl,$dest,42) 	if $rank == $source;
 	xs_receive($$pdl,$source,42) 	if $rank == $dest;
 }
 
@@ -184,8 +184,8 @@ sub PDL::send
 {
 	my ($pdl,$dest) = @_;
 	my $tag = $_[2] || 0;
-	xs_send($$pdl,$dest,$tag,$_[3]) if $_[3];
-	xs_send($$pdl,$dest,$tag)  if not  $_[3];
+	MPI_Send($$pdl,$dest,$tag,$_[3]) if $_[3];
+	MPI_Send($$pdl,$dest,$tag)  if not  $_[3];
 }
 
 sub PDL::receive

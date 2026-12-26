@@ -6,9 +6,9 @@ mpirun(2);
 
 MPI_Init();
 $rank = MPI_Comm_rank();
-$pi = 3.1;
+$pi = pdl(3.1);
 if ($rank == 0) {
-  MPI_Send(\$pi,1,MPI_DOUBLE,1,0,MPI_COMM_WORLD);
+  MPI_Send($$pi,1,0,MPI_COMM_WORLD);
 } else {
   $message = zeroes(1);
   $message->receive(0);
