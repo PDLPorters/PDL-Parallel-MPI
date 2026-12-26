@@ -33,4 +33,3 @@ t/20_reduce_and_scatter.t
 t/21_types.t
 t/22_mix.t
 typemap
-utils.c
