@@ -34,8 +34,6 @@
 static Core* PDL; /* Structure hold core C functions */
 SV* CoreSV;       /* Get's pointer to perl var holding core structure */
 
-MPI_Status global_status;
-
 MPI_Op opmap(char * op)
 {
 
@@ -108,24 +106,19 @@ xs_receive(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 		pdl *p;
 		double * the_data;
 		int retval;
-	CODE:
+		MPI_Status status;
+	PPCODE:
 		p = (pdl *) SvIV(sv);
 		PDL_CHKMAGIC(p);
 		the_data = (double *) p->data;
 		retval =
 		MPI_Recv(the_data,p->nvals, pdl_mpi_typemap(p->datatype),
-				source,tag,comm,&global_status);
+				source,tag,comm,&status);
 		MPIpm_errhandler("&PDL::Parallel::MPI::receive",retval);
-
-void
-get_status_list()
-	PPCODE:
-	    /* return the status as a 4 element array:
-	     * (count,MPI_SOURCE,MPI_TAG,MPI_ERROR) */
-	    XPUSHs(sv_2mortal(newSViv(global_status.count)));
-	    XPUSHs(sv_2mortal(newSViv(global_status.MPI_SOURCE)));
-	    XPUSHs(sv_2mortal(newSViv(global_status.MPI_TAG)));
-	    XPUSHs(sv_2mortal(newSViv(global_status.MPI_ERROR)));
+		XPUSHs(sv_2mortal(newSViv(status.count)));
+		XPUSHs(sv_2mortal(newSViv(status.MPI_SOURCE)));
+		XPUSHs(sv_2mortal(newSViv(status.MPI_TAG)));
+		XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
 
 void
 xs_broadcast(SV * sv,int root=0, MPI_Comm comm = MPI_COMM_WORLD)
@@ -389,17 +382,25 @@ xs_receive_nonblocking(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 
 void
 request_wait(MPI_Request * request)
-	CODE:
+	PPCODE:
+		MPI_Status status;
 		MPIpm_errhandler("request_wait",
-			MPI_Wait(  (MPI_Request *)  request,&global_status));
+			MPI_Wait(  (MPI_Request *)  request,&status));
+		XPUSHs(sv_2mortal(newSViv(status.count)));
+		XPUSHs(sv_2mortal(newSViv(status.MPI_SOURCE)));
+		XPUSHs(sv_2mortal(newSViv(status.MPI_TAG)));
+		XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
 
-int
+void
 request_test(MPI_Request * request)
-	CODE:
+	PPCODE:
+		MPI_Status status;
 		MPIpm_errhandler("request_test",
-			MPI_Test(  (MPI_Request *)  request,&RETVAL,&global_status));
-	OUTPUT:
-		RETVAL
+			MPI_Test(  (MPI_Request *)  request,&RETVAL,&status));
+		XPUSHs(sv_2mortal(newSViv(status.count)));
+		XPUSHs(sv_2mortal(newSViv(status.MPI_SOURCE)));
+		XPUSHs(sv_2mortal(newSViv(status.MPI_TAG)));
+		XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
 
 int
 MPI_Comm_size(comm)

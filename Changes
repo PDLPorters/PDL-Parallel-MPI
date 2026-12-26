@@ -4,6 +4,7 @@
 - update from MPI-2.0 (1997) to MPI-4.0 (2021)
 - MPI_STRING removed
 - print_status removed
+- removed get_status, have various functions return 4-element status list instead
 
 0.02 2002-05-23
 - first CPAN release

@@ -243,9 +243,9 @@ should be pre-allocated to have the same size and datatype.
 	$request = $pdl->send_nonblocking($dest_proc,$tag,$comm);
 	$request = $pdl->receive_nonblocking($dest_proc,$tag,$comm);
 	...
-	$request->wait();  # blocks until the communication is completed.
+	@status_list = $request->wait();  # blocks until the communication is completed.
 		or
-	$request->test();  # returns true if the communication is completed.
+	($ret, @status_list) = $request->test();  # returns true if the communication is completed.
 	# $request is deallocated after a wait or test returns true.
 
 =for example
@@ -253,8 +253,8 @@ should be pre-allocated to have the same size and datatype.
 	# this example is similar to how mpi_rotate is implemented.
 	$r_send 	= $source->send_nonblocking(($rank+1) 	% $population);
 	$r_receive  = $dest->receive_nonblocking(($rank-1)  % $population);
-	$r_receive->wait();
-	$r_send->wait();
+	@status_list = $r_receive->wait();
+	@status_list = $r_send->wait();
 
 =cut
 sub PDL::send_nonblocking
@@ -283,26 +283,27 @@ sub PDL::Parallel::MPI::request::test
 	return PDL::Parallel::MPI::request_test($$self);
 }
 
-=head2 get_status
+=head2 status2hash
 
 =for ref
 
-get_status returns a hashref which contains the status of the last
-receive.  The fields are C<count>, C<source>, C<tag>, and C<error>.
+status2hash returns a hashref which contains the status of the passed-in
+status list, as returned by C<xs_receive>, C<request_wait>, and all
+after the first retval of C<request_test>.
+The fields are C<count>, C<source>, C<tag>, and C<error>.
 
 =for usage
 
-	print ${get_status()}{count};
+	print ${status2hash(@status_list)}{count};
 
 =cut
 
-sub get_status {
-	my @list = get_status_list();
+sub status2hash {
 	return {
-		count => $list[0],
-		source => $list[1],
-		tag => $list[2],
-		error => $list[3],
+		count => $_[0],
+		source => $_[1],
+		tag => $_[2],
+		error => $_[3],
 	}
 }
 
@@ -880,8 +881,7 @@ my @funcs =     qw(&MPI_Send &MPI_Recv &MPI_Barrier &MPI_Bcast &MPI_Comm_size
 	reduce
 	send
 	receive
-	get_status
-	get_status_list
+	status2hash
 	get_rank
 	comm_size
 	scatter
