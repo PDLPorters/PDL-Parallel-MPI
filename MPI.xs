@@ -89,7 +89,7 @@ xs_send(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 		p = (pdl *) SvIV(sv);
 		PDL_CHKMAGIC(p);
 		retval = MPI_Send(p->data,p->nvals, pdl_mpi_typemap(p->datatype),dest,tag,comm);
-		MPIpm_errhandler("&PDL::Parallel::MPI::send",retval);
+		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Send",retval);
 
 void
 xs_receive(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
@@ -201,7 +201,7 @@ xs_allgather(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
 			 source_pdl->data, source_pdl->nvals, pdl_mpi_typemap(source_pdl->datatype),
 			 dest_pdl->data,   source_pdl->nvals, pdl_mpi_typemap(dest_pdl->datatype),
 			 comm);
-		MPIpm_errhandler("gather-MPI_Gather", err_code);
+		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Allgather", err_code);
 
 void
 xs_alltoall(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
@@ -223,7 +223,7 @@ xs_alltoall(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
 			 source_pdl->data, send_count, pdl_mpi_typemap(source_pdl->datatype),
 			 dest_pdl->data,   recv_count, pdl_mpi_typemap(dest_pdl->datatype),
 			 comm);
-		MPIpm_errhandler("alltoall-MPI_Alltoall", err_code);
+		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Alltoall", err_code);
 
 void
 xs_reduce(SV * source_sv, SV * dest_sv, char * op="+", int root=0,  MPI_Comm comm=MPI_COMM_WORLD)
@@ -249,7 +249,7 @@ xs_reduce(SV * source_sv, SV * dest_sv, char * op="+", int root=0,  MPI_Comm com
 			 pdl_mpi_typemap(source_pdl->datatype),
 			 opmap(op),
 			 root, comm);
-		MPIpm_errhandler("alltoall-MPI_Alltoall", err_code);
+		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Reduce", err_code);
 
 void
 xs_allreduce(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
@@ -269,7 +269,7 @@ xs_allreduce(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_COM
 			 pdl_mpi_typemap(source_pdl->datatype),
 			 opmap(op),
 			 comm);
-		MPIpm_errhandler("alltoall-MPI_Alltoall", err_code);
+		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Allreduce", err_code);
 
 void
 xs_scan(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
@@ -289,7 +289,7 @@ xs_scan(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_COMM_WOR
 			 pdl_mpi_typemap(source_pdl->datatype),
 			 opmap(op),
 			 comm);
-		MPIpm_errhandler("alltoall-MPI_Alltoall", err_code);
+		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Scan", err_code);
 
 void
 xs_reduce_scatter(SV * source_sv, SV * dest_sv, SV * recv_count_sv, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
@@ -313,7 +313,7 @@ xs_reduce_scatter(SV * source_sv, SV * dest_sv, SV * recv_count_sv, char * op="+
 			 pdl_mpi_typemap(source_pdl->datatype),
 			 opmap(op),
 			 comm);
-		MPIpm_errhandler("PDL::Parallel::MPI::reduce_scatter", err_code);
+		MPIpm_errhandler("PDL::Parallel::MPI_Reduce_scatter", err_code);
 
 int
 MPI_Comm_size(MPI_Comm comm=MPI_COMM_WORLD)
@@ -335,7 +335,7 @@ xs_send_nonblocking(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 		err_code = MPI_Isend(
 			p->data, p->nvals, pdl_mpi_typemap(p->datatype),
 			dest, tag,comm,request);
-		MPIpm_errhandler("send_nonblocking",err_code);
+		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Isend",err_code);
 		RETVAL=request;
 	OUTPUT:
 		RETVAL
@@ -353,7 +353,7 @@ xs_receive_nonblocking(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 		retval = MPI_Irecv(
 			p->data, p->nvals, pdl_mpi_typemap(p->datatype),
 			source, tag,comm,request);
-		MPIpm_errhandler("receive_nonblocking",retval);
+		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Irecv",retval);
 		RETVAL=request;
 	OUTPUT:
 		RETVAL
@@ -362,7 +362,7 @@ void
 request_wait(MPI_Request * request)
 	PPCODE:
 		MPI_Status status;
-		MPIpm_errhandler("request_wait",
+		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Wait",
 			MPI_Wait(  (MPI_Request *)  request,&status));
 		XPUSHs(sv_2mortal(newSViv(status.count)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_SOURCE)));
@@ -372,9 +372,10 @@ request_wait(MPI_Request * request)
 void
 request_test(MPI_Request * request)
 	PPCODE:
+                int ret;
 		MPI_Status status;
-		MPIpm_errhandler("request_test",
-			MPI_Test(  (MPI_Request *)  request,&RETVAL,&status));
+		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Test",
+			MPI_Test(  (MPI_Request *)  request,&ret,&status));
 		XPUSHs(sv_2mortal(newSViv(status.count)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_SOURCE)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_TAG)));
