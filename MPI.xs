@@ -81,7 +81,7 @@ BOOT:
 #include "mpi_const.inc"
 
 void
-xs_send(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
+MPI_Send(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
 		pdl *p;
 		int retval;
@@ -492,66 +492,6 @@ MPI_Finalize()
     CODE:
 	rc = MPI_Finalize();
         MPIpm_errhandler("MPI_Finalize",rc);
-
-void
-MPI_Send(ref, count, datatype, dest, tag, comm)
-    SV* ref
-    int count
-    MPI_Datatype datatype
-    int	dest
-    int	tag
-    MPI_Comm comm
-  PREINIT:
-    int len;
-    void* buf;
-    int ret;
-  CODE:
-    if (! SvROK(ref))
-	croak("MPI_Send: First argument is not a reference!");
-    if (SvTYPE(SvRV(ref)) == SVt_PVHV) {
-	croak("MPI_Send: Hashes are not supported yet");
-    } else if (SvTYPE(SvRV(ref)) == SVt_PVAV) {
-#ifdef SEND_DEBUG
-	int i;
-#endif /* SEND_DEBUG */
-	AV *stuff = (AV*) SvRV(ref);
-        if(count > (av_len(stuff)+1)) {
-            printf("MPI_Send: count param is larger than given array.  Using "
-                 "array length.\n");
-            count = av_len(stuff)+1;
-        }
-#ifdef SEND_DEBUG
-	printf("[%d] av_len=%d\n",getpid(),av_len(stuff));
- 	for (i=0 ; i <= av_len(stuff) ; i++) {
-	    SV **sv_tmp = av_fetch(stuff,i,0);
-	    if (sv_tmp == NULL)
-		printf("[%d] $stuff[%d]=undef\n",getpid(),i);
-	    else {
-		printf("[%d] $stuff[%d]=%s\n",getpid(),i,SvPV(*sv_tmp, PL_na));
-	    }
-	}
-#endif /* SEND_DEBUG */
-        len = MPIpm_packarray(&buf, stuff, datatype, count);
-#ifdef SEND_DEBUG
-        printf("[%d] len=%d\n[%d] ", getpid(), len, getpid());
-	for(i=0;i<len;i++) {
-	    printf("%02x ", (unsigned char)((char*)buf)[i]);
-	    if((i!=0) && (i%16) == 0) printf("\n[%d] ", getpid());
-	}
-	printf("\n");
-#endif /* SEND_DEBUG */
-	MPIpm_errhandler("MPI_Send",
-	                 MPI_Send(buf, len, MPI_CHAR, dest, tag, comm));
-    } else {
-	count = 1;
-        if (datatype == MPI_CHAR)
-	    count = (SvCUR(SvRV(ref)) + 1) * sizeof(char);
-	buf = (void*) malloc(MPIpm_bufsize(datatype,count));
-	MPIpm_packscalar(buf,SvRV(ref),datatype);
-	ret = MPI_Send(buf,count,datatype,dest,tag,comm);
-	free(buf);
-	MPIpm_errhandler("MPI_Send",ret);
-    }
 
 void
 MPI_Recv(ref, count, datatype, source, tag, comm)

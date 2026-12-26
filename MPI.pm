@@ -34,9 +34,9 @@ and mpi calls on ndarrays.
 
 	MPI_Init();
 	$rank = MPI_Comm_rank();
-	$pi = 3.1;
+	$pi = pdl(3.1);
 	if ($rank == 0) {
-		MPI_Send(\$pi,1,MPI_DOUBLE,1,0,MPI_COMM_WORLD);
+		MPI_Send($pi,1,0,MPI_COMM_WORLD);
 	} else {
 		$message = zeroes(1);
 		$message->receive(0);
@@ -162,8 +162,8 @@ sub PDL::move
 	return if $source == $dest;
 	my $rank = MPI_Comm_rank();
 	#use tag 42
-	xs_send($$pdl,$dest,42) 	if $rank == $source;
-	xs_receive($$pdl,$source,42) 	if $rank == $dest;
+	MPI_Send($pdl,$dest,42) 	if $rank == $source;
+	xs_receive($pdl,$source,42) 	if $rank == $dest;
 }
 
 =head2 send / receive
@@ -184,8 +184,8 @@ sub PDL::send
 {
 	my ($pdl,$dest) = @_;
 	my $tag = $_[2] || 0;
-	xs_send($$pdl,$dest,$tag,$_[3]) if $_[3];
-	xs_send($$pdl,$dest,$tag)  if not  $_[3];
+	MPI_Send($pdl,$dest,$tag,$_[3]) if $_[3];
+	MPI_Send($pdl,$dest,$tag)  if not  $_[3];
 }
 
 sub PDL::receive
