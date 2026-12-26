@@ -741,7 +741,7 @@ sub reduce_and_scatter
 	$comm_size= $args{'comm'} ? comm_size($args{'comm'}) : comm_size();
 
 	$recv_count = (ref $args{'recv_count'} eq 'PDL') ? $args{'recv_count'} :
-		main::ones($comm_size) * (xs_nvals($$source) / $comm_size);
+		main::ones($comm_size) * $source->nelem / $comm_size;
 	
 	# mpi requires an int[]
 	# on my machine int is the pdl long.
