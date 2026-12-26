@@ -5,6 +5,8 @@
 - MPI_STRING removed
 - print_status removed
 - removed get_status, have various functions return 4-element status list instead
+- removed PDL methods, functions take ndarrays only
+- removed e.g. comm_size, use MPI-idiomatic MPI_Comm_size
 
 0.02 2002-05-23
 - first CPAN release

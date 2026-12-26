@@ -316,7 +316,7 @@ xs_reduce_scatter(SV * source_sv, SV * dest_sv, SV * recv_count_sv, char * op="+
 		MPIpm_errhandler("PDL::Parallel::MPI::reduce_scatter", err_code);
 
 int
-comm_size(MPI_Comm comm=MPI_COMM_WORLD)
+MPI_Comm_size(MPI_Comm comm=MPI_COMM_WORLD)
       CODE:
         MPIpm_errhandler("MPI_Comm_size",  MPI_Comm_size(comm,&RETVAL));
       OUTPUT:
@@ -379,17 +379,6 @@ request_test(MPI_Request * request)
 		XPUSHs(sv_2mortal(newSViv(status.MPI_SOURCE)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_TAG)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
-
-int
-MPI_Comm_size(comm)
-	MPI_Comm	comm
-      PREINIT:
-        int d;
-      CODE:
-        MPIpm_errhandler("MPI_Comm_size",  MPI_Comm_size(comm,&d));
-	RETVAL = d;
-      OUTPUT:
-        RETVAL
 
 int
 MPI_Comm_rank(comm)

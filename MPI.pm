@@ -70,11 +70,10 @@ Starts at 0.  Optional communicator argument.
 
 =for usage
 
-	# usage
 	$rank = MPI_Comm_rank($comm);  # comm is optional and defaults to MPI_COMM_WORLD
 
 
-=head2 comm_size
+=head2 MPI_Comm_size
 
 =for ref
 
@@ -83,8 +82,7 @@ Optional communicator argument.
 
 =for usage
 
-	# usage
-	comm_size($comm);  # comm is optional and defaults to MPI_COMM_WORLD
+	$comm_size = MPI_Comm_size($comm);  # comm is optional and defaults to MPI_COMM_WORLD
 
 =cut
 
@@ -146,7 +144,6 @@ is neither the source or the destination.  => may be used in place of "," for re
 
 =for usage
 
-	# usage
 	$pdl->move($source_processor , $dest_processor);
 
 =for example
@@ -211,7 +208,6 @@ be pre-allocated to be the same size and datatype on all processes.
 
 =for usage
 
-	# usage
 	$pdl->broadcast($root,$comm);  # $root and $comm optional
 
 =for example
@@ -343,7 +339,7 @@ sub PDL::mpi_rotate # the method 'rotate' was taken
 		$dest   = $pdl;
 	}
 	$rank       = MPI_Comm_rank();
-	$population = comm_size();
+	$population = MPI_Comm_size();
 	$r_send 	= $source->send_nonblocking(($rank+$offset)	 % $population);
 	$r_receive  = $dest->receive_nonblocking(($rank-$offset) % $population);
 
@@ -429,7 +425,6 @@ completion.
 
 =for usage
 
-	# usage
 	gather(
 		source => $src_pdl,
 		dest   => $dest_pdl,  # only used at root, extrapolated from source if not specified.
@@ -458,7 +453,7 @@ sub gather
 	else {
 		if ($rank == $root_proc)
 		{
-			$dest = main::zeroes($source->dims,comm_size());
+			$dest = main::zeroes($source->dims,MPI_Comm_size());
 		} else {
 			$dest = \0;
 		}
@@ -497,7 +492,7 @@ sub allgather
 	$source = (ref $args{'source'} eq 'PDL') ? $args{'source'} : croak;
 
 	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
-	else { $dest = main::zeroes($source->dims,comm_size()); }
+	else { $dest = main::zeroes($source->dims,MPI_Comm_size()); }
 
 	if ($args{'comm'}) 	{xs_allgather($$source,$$dest,$args{'comm'})}
 	else 				{xs_allgather($$source,$$dest)}
@@ -518,7 +513,6 @@ sub allgather
 
 =for usage
 
-	# usage
 	# calling as PDL method simply sets the source argument.
 	$dest_pdl = alltoall(
 		source => $src_pdl,
@@ -738,7 +732,7 @@ sub reduce_and_scatter
 	%args=@_;
 	$op = $args{'op'} || '+';
 	$source = ref $args{'source'} ? $args{'source'} : croak;
-	$comm_size= $args{'comm'} ? comm_size($args{'comm'}) : comm_size();
+	$comm_size = $args{'comm'} ? MPI_Comm_size($args{'comm'}) : MPI_Comm_size();
 
 	$recv_count = (ref $args{'recv_count'} eq 'PDL') ? $args{'recv_count'} :
 		main::ones($comm_size) * $source->nelem / $comm_size;
@@ -882,7 +876,6 @@ my @funcs =     qw(&MPI_Send &MPI_Recv &MPI_Barrier &MPI_Bcast &MPI_Comm_size
 	send
 	receive
 	status2hash
-	comm_size
 	scatter
 	gather
 	allgather
