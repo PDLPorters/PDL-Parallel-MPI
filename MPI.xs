@@ -112,7 +112,7 @@ xs_receive(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 		XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
 
 void
-xs_broadcast(SV * sv,int root=0, MPI_Comm comm = MPI_COMM_WORLD)
+MPI_Bcast(SV * sv,int root=0, MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
 		pdl *p;
 		double * the_data;
@@ -123,7 +123,7 @@ xs_broadcast(SV * sv,int root=0, MPI_Comm comm = MPI_COMM_WORLD)
 		the_data = (double *) p->data;
 		retval =
 		MPI_Bcast(the_data,p->nvals, pdl_mpi_typemap(p->datatype),root,comm);
-		MPIpm_errhandler("&PDL::Parallel::MPI::broadcast",retval);
+		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Bcast",retval);
 
 void
 xs_scatter(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WORLD)
@@ -626,44 +626,6 @@ MPI_Barrier(comm=MPI_COMM_WORLD)
 	MPI_Comm	comm
      CODE:
         MPIpm_errhandler("MPI_Barrier",MPI_Barrier(comm));
-
-int
-MPI_Bcast(ref, count, datatype, root, comm=MPI_COMM_WORLD)
-	SV *    ref
-	int     count
-        MPI_Datatype 	datatype
-	int	root
-	MPI_Comm	comm
-      PREINIT:
-        void* buf;
-        int ret;
-      CODE:
-	if (! SvROK(ref))
-            croak("MPI_Bcast: First argument is not a reference!");
-	if (SvTYPE(SvRV(ref)) == SVt_PVAV) {
-	    AV* array = (AV*) SvRV(ref);
-            int len;
-            int rank;
-	    MPI_Comm_rank(comm, &rank);
-	    if(rank == root)
-		MPIpm_packarray(&buf, array, datatype, count);
-	    else
-		buf = (void*) malloc(MPIpm_bufsize(datatype,count));
-	    ret = MPI_Bcast(buf,count,datatype,root,comm);
-	    if(rank != root)
-		MPIpm_unpackarray(buf,&array,datatype, count);
-	    MPIpm_errhandler("MPI_Bcast",ret);
-#if 0
-	    croak("MPI_Bcast: Arrays are not implemented yet.\n");
-#endif
-	} else {
-	    buf = (void*) malloc(MPIpm_bufsize(datatype,count));
-	    MPIpm_packscalar(buf,SvRV(ref),datatype);
-	    ret = MPI_Bcast(buf,count,datatype,root,comm);
-	    MPIpm_unpackscalar(buf,SvRV(ref),datatype);
-	    free(buf);
-	    MPIpm_errhandler("MPI_Bcast",ret);
-	}
 
 double
 MPI_Wtime()
