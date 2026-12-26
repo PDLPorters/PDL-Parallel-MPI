@@ -368,7 +368,7 @@ sub PDL::mpi_rotate # the method 'rotate' was taken
 Takes an ndarray and splits its data onto all of the processors.
 This would take an ndarray on the root and turn
 it into an n-1 dimensional ndarray on all processors.
-It may be called as a PDL method, which is equivilant to
+It may be called as a PDL method, which is equivalent to
 simply specifing the 'source' argument.
 On the root, one must specify the source.  On all other procs,
 one may also pass a 'source' argument to allow scatter to grok
