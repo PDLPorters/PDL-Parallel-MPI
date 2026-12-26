@@ -21,7 +21,7 @@ $a=$rank * ones(2,2);
 print "rank = $rank".$a;
 PDL::Parallel::MPI::xs_send($$a,1)    if $rank == 0;
 my @status_list;
-@status_list = PDL::Parallel::MPI::xs_receive($$a,0) if $rank == 1;
+@status_list = MPI_Recv($$a,0) if $rank == 1;
 print Dumper status2hash(@status_list);
 print "rank = $rank".$a;
 print (sum($a) == 0 ? "ok 1\n" : "nok 1\n") if $rank ==1;

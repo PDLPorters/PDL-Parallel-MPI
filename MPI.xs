@@ -92,7 +92,7 @@ MPI_Send(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Send",retval);
 
 void
-xs_receive(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
+MPI_Recv(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
 		pdl *p;
 		double * the_data;
@@ -492,75 +492,6 @@ MPI_Finalize()
     CODE:
 	rc = MPI_Finalize();
         MPIpm_errhandler("MPI_Finalize",rc);
-
-void
-MPI_Recv(ref, count, datatype, source, tag, comm)
-	SV *	ref
-	int     count
-	MPI_Datatype	datatype
-	int	source
-	int	tag
-	MPI_Comm comm
-      PREINIT:
-        void* buf;
-        int ret;
-	MPI_Status status;
-#ifdef SEND_DEBUG
-        int i;
-#endif
-      PPCODE:
-	if (! SvROK(ref))
-            croak("MPI_Recv: First argument is not a reference!");
-	if (SvTYPE(SvRV(ref)) == SVt_PVHV) {
-            croak("MPI_Recv: Hashes are not supported yet.");
-	} else if (SvTYPE(SvRV(ref)) == SVt_PVAV) {
-	    int len;
-	    AV *stuff = (AV*) SvRV(ref);
-            switch(datatype) {
-	      case MPI_INT:
-                len = count * sizeof(int);
-                break;
-	      case MPI_FLOAT:
-                len = count * sizeof(float);
-                break;
-	      case MPI_DOUBLE:
-                len = count * sizeof(double);
-                break;
-            }
-#ifdef SEND_DEBUG
-	    printf("[%d] len=%d\n", getpid(), len);
-#endif
-            buf = (char *) malloc(len);
-            ret = MPI_Recv(buf, len, MPI_CHAR, source, tag, comm, &status);
-#ifdef SEND_DEBUG
-	    printf("[%d] len=%d\n[%d] ", getpid(), len, getpid());
-	    for(i=0;i<len;i++) {
-		printf("%02x ", (unsigned char)((char*)buf)[i]);
-		if((i!=0) && (i%16) == 0) printf("\n[%d] ", getpid());
-	    }
-	    printf("\n");
-#endif /* SEND_DEBUG */
-            MPIpm_unpackarray(buf, &stuff, datatype, count);
-	    MPIpm_errhandler("MPI_Recv",ret);
-	    /* return the status as a 4 element array:
-	     * (count,MPI_SOURCE,MPI_TAG,MPI_ERROR) */
-	    XPUSHs(sv_2mortal(newSViv(status.count)));
-	    XPUSHs(sv_2mortal(newSViv(status.MPI_SOURCE)));
-	    XPUSHs(sv_2mortal(newSViv(status.MPI_TAG)));
-	    XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
-	} else {
-	  buf = (void*) malloc(MPIpm_bufsize(datatype,count));
-	  ret = MPI_Recv(buf,count,datatype,source,tag,comm,&status);
-	  MPIpm_unpackscalar(buf,SvRV(ref),datatype);
-	  free(buf);
-	  MPIpm_errhandler("MPI_Recv",ret);
-	  /* return the status as a 4 element array:
-	   * (count,MPI_SOURCE,MPI_TAG,MPI_ERROR) */
-	  XPUSHs(sv_2mortal(newSViv(status.count)));
-	  XPUSHs(sv_2mortal(newSViv(status.MPI_SOURCE)));
-	  XPUSHs(sv_2mortal(newSViv(status.MPI_TAG)));
-	  XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
-	}
 
 int
 MPI_Barrier(comm=MPI_COMM_WORLD)
