@@ -187,7 +187,7 @@ MPI_Gather(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WO
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Gather", err_code);
 
 void
-xs_allgather(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
+MPI_Allgather(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
 		pdl * source_pdl;
 		pdl * dest_pdl;
