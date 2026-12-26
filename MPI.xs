@@ -95,12 +95,6 @@ void MPIpm_errhandler(char* func, int mpi_errno) {
   }
 }
 
-/* don't ask- mpicc hoses up these definitions */
-#undef VERSION
-#undef XS_VERSION
-#define VERSION "0.01"
-#define XS_VERSION "0.01"
-
 #include "pdl.h"
 #include "pdlcore.h"
 #include <string.h>
