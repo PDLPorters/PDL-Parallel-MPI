@@ -638,8 +638,8 @@ sub allreduce
 	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
 	else { $dest = main::zeroes($source->dims); }
 
-	if ($args{'comm'}) 	{ xs_allreduce($$source,$$dest,$op,$args{'comm'});}
-	else				{ xs_allreduce($$source,$$dest,$op);}
+	if ($args{'comm'}) 	{ MPI_Allreduce($$source,$$dest,$op,$args{'comm'});}
+	else				{ MPI_Allreduce($$source,$$dest,$op);}
 	return $dest;
 }
 
