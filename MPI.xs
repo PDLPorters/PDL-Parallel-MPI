@@ -169,15 +169,13 @@ void
 MPI_Recv(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
 		pdl *p;
-		double * the_data;
 		int retval;
 		MPI_Status status;
 	PPCODE:
 		p = (pdl *) SvIV(sv);
 		PDL_CHKMAGIC(p);
-		the_data = (double *) p->data;
 		retval =
-		MPI_Recv(the_data,p->nvals, pdl_mpi_typemap(p->datatype),
+		MPI_Recv(p->data,p->nvals, pdl_mpi_typemap(p->datatype),
 				source,tag,comm,&status);
 		MPIpm_errhandler("&PDL::Parallel::MPI::receive",retval);
 		XPUSHs(sv_2mortal(newSViv(status.count)));
@@ -189,14 +187,12 @@ void
 MPI_Bcast(SV * sv,int root=0, MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
 		pdl *p;
-		double * the_data;
 		int retval;
 	CODE:
 		p = (pdl *) SvIV(sv);
 		PDL_CHKMAGIC(p);
-		the_data = (double *) p->data;
 		retval =
-		MPI_Bcast(the_data,p->nvals, pdl_mpi_typemap(p->datatype),root,comm);
+		MPI_Bcast(p->data,p->nvals, pdl_mpi_typemap(p->datatype),root,comm);
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Bcast",retval);
 
 void
