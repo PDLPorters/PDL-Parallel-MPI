@@ -152,10 +152,8 @@ xs_scatter(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WO
 		MPI_Datatype sendtype;
 	CODE:
         MPIpm_errhandler("MPI_Comm_rank", MPI_Comm_rank(comm,&rank));
-
 		dest_pdl = (pdl *) SvIV(dest_sv);
 		PDL_CHKMAGIC(dest_pdl);
-
 		if (rank == root) {
 			source_pdl=(pdl *) SvIV(source_sv);
 			PDL_CHKMAGIC(source_pdl);
@@ -169,7 +167,6 @@ xs_scatter(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WO
 			 */
 			sendtype= pdl_mpi_typemap(dest_pdl->datatype);
 		}
-
 		err_code = MPI_Scatter(
 			 source_data, dest_pdl->nvals, sendtype,
 			 dest_pdl->data,   dest_pdl->nvals, pdl_mpi_typemap(dest_pdl->datatype),
@@ -188,10 +185,8 @@ xs_gather(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WOR
 		MPI_Datatype desttype;
 	CODE:	
         MPIpm_errhandler("MPI_Comm_rank", MPI_Comm_rank(comm,&rank));
-
 		source_pdl = (pdl *) SvIV(source_sv);
 		PDL_CHKMAGIC(source_pdl);
-
 		if (rank == root) {
 			dest_pdl=(pdl *) SvIV(dest_sv);
 			PDL_CHKMAGIC(dest_pdl);
@@ -201,7 +196,6 @@ xs_gather(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WOR
 			/* see comment in scatter */
 			desttype=pdl_mpi_typemap(source_pdl->datatype);
 		}
-
 		err_code = MPI_Gather(
 			 source_pdl->data, source_pdl->nvals, pdl_mpi_typemap(source_pdl->datatype),
 			 dest_data,  source_pdl->nvals , desttype,
@@ -218,11 +212,8 @@ xs_allgather(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
 	CODE:	
 		source_pdl = (pdl *) SvIV(source_sv);
 		dest_pdl   = (pdl *) SvIV(dest_sv);
-
 		PDL_CHKMAGIC(dest_pdl);
 		PDL_CHKMAGIC(source_pdl);
-
-
 		err_code = MPI_Allgather(
 			 source_pdl->data, source_pdl->nvals, pdl_mpi_typemap(source_pdl->datatype),
 			 dest_pdl->data,   source_pdl->nvals, pdl_mpi_typemap(dest_pdl->datatype),
@@ -239,23 +230,17 @@ xs_alltoall(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
 		int send_count, recv_count;
 	CODE:	
         MPIpm_errhandler("MPI_Comm_size",  MPI_Comm_size(comm,&comm_size));
-
 		source_pdl = (pdl *) SvIV(source_sv);
 		dest_pdl = (pdl *) SvIV(dest_sv);
-
 		PDL_CHKMAGIC(source_pdl);
 		PDL_CHKMAGIC(dest_pdl);
-
-
 		send_count = ((double) source_pdl->nvals) / comm_size;
 		recv_count = ((double) dest_pdl->nvals) / comm_size;
-
 		err_code = MPI_Alltoall(
 			 source_pdl->data, send_count, pdl_mpi_typemap(source_pdl->datatype),
 			 dest_pdl->data,   recv_count, pdl_mpi_typemap(dest_pdl->datatype),
 			 comm);
 		MPIpm_errhandler("alltoall-MPI_Alltoall", err_code);
-
 
 void
 xs_reduce(SV * source_sv, SV * dest_sv, char * op="+", int root=0,  MPI_Comm comm=MPI_COMM_WORLD)
@@ -267,17 +252,13 @@ xs_reduce(SV * source_sv, SV * dest_sv, char * op="+", int root=0,  MPI_Comm com
 		void * dest_data;
 	CODE:	
         MPIpm_errhandler("MPI_Comm_rank", MPI_Comm_rank(comm,&rank));
-
 		source_pdl = (pdl *) SvIV(source_sv);
 		PDL_CHKMAGIC(source_pdl);
-
 		if (rank == root) {
 			dest_pdl = (pdl *) SvIV(dest_sv);
 			PDL_CHKMAGIC(dest_pdl);
 			dest_data = dest_pdl->data;
 		}
-
-
 		err_code = MPI_Reduce(
 			 source_pdl->data,
 			 dest_data,
@@ -286,7 +267,6 @@ xs_reduce(SV * source_sv, SV * dest_sv, char * op="+", int root=0,  MPI_Comm com
 			 opmap(op),
 			 root, comm);
 		MPIpm_errhandler("alltoall-MPI_Alltoall", err_code);
-
 
 void
 xs_allreduce(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
@@ -297,11 +277,8 @@ xs_allreduce(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_COM
 	CODE:	
 		source_pdl = (pdl *) SvIV(source_sv);
 		dest_pdl = (pdl *) SvIV(dest_sv);
-
 		PDL_CHKMAGIC(source_pdl);
 		PDL_CHKMAGIC(dest_pdl);
-
-
 		err_code = MPI_Allreduce(
 			 source_pdl->data,
 			 dest_pdl->data,
@@ -320,11 +297,8 @@ xs_scan(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_COMM_WOR
 	CODE:	
 		source_pdl = (pdl *) SvIV(source_sv);
 		dest_pdl = (pdl *) SvIV(dest_sv);
-
 		PDL_CHKMAGIC(source_pdl);
 		PDL_CHKMAGIC(dest_pdl);
-
-
 		err_code = MPI_Scan(
 			 source_pdl->data,
 			 dest_pdl->data,
@@ -356,14 +330,10 @@ xs_reduce_scatter(SV * source_sv, SV * dest_sv, SV * recv_count_sv, char * op="+
 		source_pdl = (pdl *) SvIV(source_sv);
 		dest_pdl = (pdl *) SvIV(dest_sv);
 		recv_count_pdl = (pdl *) SvIV(recv_count_sv);
-
 		PDL_CHKMAGIC(source_pdl);
 		PDL_CHKMAGIC(dest_pdl);
 		PDL_CHKMAGIC(recv_count_pdl);
-
-
 		if (recv_count_pdl->datatype != PDL_L) croak("recv_count must be of type PDL_L\n");
-
 		err_code = MPI_Reduce_scatter(
 			 source_pdl->data,
 			 dest_pdl->data,
@@ -372,8 +342,6 @@ xs_reduce_scatter(SV * source_sv, SV * dest_sv, SV * recv_count_sv, char * op="+
 			 opmap(op),
 			 comm);
 		MPIpm_errhandler("PDL::Parallel::MPI::reduce_scatter", err_code);
-
-
 
 int
 comm_size(MPI_Comm comm=MPI_COMM_WORLD)
@@ -392,7 +360,6 @@ xs_send_nonblocking(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	CODE:
 		p = (pdl *) SvIV(sv);
 		PDL_CHKMAGIC(p);
-
 		request = malloc(sizeof (MPI_Request));
 		err_code = MPI_Isend(
 			p->data, p->nvals, pdl_mpi_typemap(p->datatype),
@@ -411,7 +378,6 @@ xs_receive_nonblocking(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	CODE:
 		p = (pdl *) SvIV(sv);
 		PDL_CHKMAGIC(p);
-
 		request = malloc(sizeof (MPI_Request));
 		retval = MPI_Irecv(
 			p->data, p->nvals, pdl_mpi_typemap(p->datatype),
@@ -435,11 +401,6 @@ request_test(MPI_Request * request)
 	OUTPUT:
 		RETVAL
 
- # XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX #
- # XXX end of my code   XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX #
- # XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX #
-
-
 int
 MPI_Comm_size(comm)
 	MPI_Comm	comm
@@ -450,7 +411,6 @@ MPI_Comm_size(comm)
 	RETVAL = d;
       OUTPUT:
         RETVAL
-
 
 int
 MPI_Comm_rank(comm)
@@ -559,7 +519,6 @@ MPI_Init()
 	}
 #endif
 
-
 void
 MPI_Finalize()
     PREINIT:
@@ -567,7 +526,6 @@ MPI_Finalize()
     CODE:
 	rc = MPI_Finalize();
         MPIpm_errhandler("MPI_Finalize",rc);
-
 
 void
 MPI_Send(ref, count, datatype, dest, tag, comm)
@@ -584,7 +542,6 @@ MPI_Send(ref, count, datatype, dest, tag, comm)
   CODE:
     if (! SvROK(ref))
 	croak("MPI_Send: First argument is not a reference!");
-
     if (SvTYPE(SvRV(ref)) == SVt_PVHV) {
 	croak("MPI_Send: Hashes are not supported yet");
     } else if (SvTYPE(SvRV(ref)) == SVt_PVAV) {
@@ -625,13 +582,10 @@ MPI_Send(ref, count, datatype, dest, tag, comm)
 	    count = (SvCUR(SvRV(ref)) + 1) * sizeof(char);
 	buf = (void*) malloc(MPIpm_bufsize(datatype,count));
 	MPIpm_packscalar(buf,SvRV(ref),datatype);
-
 	ret = MPI_Send(buf,count,datatype,dest,tag,comm);
-
 	free(buf);
 	MPIpm_errhandler("MPI_Send",ret);
     }
-
 
 void
 MPI_Recv(ref, count, datatype, source, tag, comm)
@@ -651,7 +605,6 @@ MPI_Recv(ref, count, datatype, source, tag, comm)
       PPCODE:
 	if (! SvROK(ref))
             croak("MPI_Recv: First argument is not a reference!");
-
 	if (SvTYPE(SvRV(ref)) == SVt_PVHV) {
             croak("MPI_Recv: Hashes are not supported yet.");
 	} else if (SvTYPE(SvRV(ref)) == SVt_PVAV) {
@@ -691,13 +644,10 @@ MPI_Recv(ref, count, datatype, source, tag, comm)
 	    XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
 	} else {
 	  buf = (void*) malloc(MPIpm_bufsize(datatype,count));
-
 	  ret = MPI_Recv(buf,count,datatype,source,tag,comm,&status);
-
 	  MPIpm_unpackscalar(buf,SvRV(ref),datatype);
 	  free(buf);
 	  MPIpm_errhandler("MPI_Recv",ret);
-
 	  /* return the status as a 4 element array:
 	   * (count,MPI_SOURCE,MPI_TAG,MPI_ERROR) */
 	  XPUSHs(sv_2mortal(newSViv(status.count)));
@@ -706,13 +656,11 @@ MPI_Recv(ref, count, datatype, source, tag, comm)
 	  XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
 	}
 
-
 int
 MPI_Barrier(comm=MPI_COMM_WORLD)
 	MPI_Comm	comm
      CODE:
         MPIpm_errhandler("MPI_Barrier",MPI_Barrier(comm));
-
 
 int
 MPI_Bcast(ref, count, datatype, root, comm=MPI_COMM_WORLD)
@@ -727,7 +675,6 @@ MPI_Bcast(ref, count, datatype, root, comm=MPI_COMM_WORLD)
       CODE:
 	if (! SvROK(ref))
             croak("MPI_Bcast: First argument is not a reference!");
-
 	if (SvTYPE(SvRV(ref)) == SVt_PVAV) {
 	    AV* array = (AV*) SvRV(ref);
             int len;
@@ -737,7 +684,6 @@ MPI_Bcast(ref, count, datatype, root, comm=MPI_COMM_WORLD)
 		MPIpm_packarray(&buf, array, datatype, count);
 	    else
 		buf = (void*) malloc(MPIpm_bufsize(datatype,count));
-
 	    ret = MPI_Bcast(buf,count,datatype,root,comm);
 	    if(rank != root)
 		MPIpm_unpackarray(buf,&array,datatype, count);
@@ -748,22 +694,17 @@ MPI_Bcast(ref, count, datatype, root, comm=MPI_COMM_WORLD)
 	} else {
 	    buf = (void*) malloc(MPIpm_bufsize(datatype,count));
 	    MPIpm_packscalar(buf,SvRV(ref),datatype);
-
 	    ret = MPI_Bcast(buf,count,datatype,root,comm);
-
 	    MPIpm_unpackscalar(buf,SvRV(ref),datatype);
 	    free(buf);
 	    MPIpm_errhandler("MPI_Bcast",ret);
 	}
 
-
 double
 MPI_Wtime()
 
-
 double
 MPI_Wtick()
-
 
 int
 MPI_Initialized()
@@ -775,14 +716,12 @@ MPI_Initialized()
       OUTPUT:
         RETVAL
 
-
 void
 MPI_Abort(comm, errorcode)
 	MPI_Comm	comm
 	int	errorcode
       CODE:
 	MPIpm_errhandler("MPI_Abort", MPI_Abort(comm,errorcode));
-
 
 int
 MPI_Reduce(sendref, recvref, count, datatype, op, root, comm)
@@ -799,7 +738,6 @@ MPI_Reduce(sendref, recvref, count, datatype, op, root, comm)
       CODE:
 	if (! SvROK(sendref) || ! SvROK(recvref))
             croak("MPI_Reduce: First two arguments must be references!");
-
 	if (SvTYPE(SvRV(sendref)) == SVt_PVAV ||
             SvTYPE(SvRV(recvref)) == SVt_PVAV) {
 	  croak("MPI_Reduce: Arrays are not yet implemented");
@@ -807,15 +745,12 @@ MPI_Reduce(sendref, recvref, count, datatype, op, root, comm)
 	  sendbuf = (void*)malloc(MPIpm_bufsize(datatype,count));
 	  recvbuf = (void*)malloc(MPIpm_bufsize(datatype,count));
 	  MPIpm_packscalar(sendbuf,SvRV(sendref),datatype);
-
 	  ret = MPI_Reduce(sendbuf,recvbuf,count,datatype,op,root,comm);
-
 	  MPIpm_unpackscalar(recvbuf,SvRV(recvref),datatype);
 	  free(sendbuf);
 	  free(recvbuf);
 	  MPIpm_errhandler("MPI_Reduce",ret);
 	}
-
 
 int
 MPI_Allreduce(sendref, recvref, count, datatype, op, comm)
@@ -831,7 +766,6 @@ MPI_Allreduce(sendref, recvref, count, datatype, op, comm)
       CODE:
 	if (! SvROK(sendref) || ! SvROK(recvref))
             croak("MPI_Allreduce: First two arguments must be references!");
-
 	if (SvTYPE(SvRV(sendref)) == SVt_PVAV ||
             SvTYPE(SvRV(recvref)) == SVt_PVAV) {
 	  croak("MPI_Allreduce: Arrays are not yet implemented");
@@ -839,15 +773,12 @@ MPI_Allreduce(sendref, recvref, count, datatype, op, comm)
 	  sendbuf = (void*)malloc(MPIpm_bufsize(datatype,count));
 	  recvbuf = (void*)malloc(MPIpm_bufsize(datatype,count));
 	  MPIpm_packscalar(sendbuf,SvRV(sendref),datatype);
-
 	  ret = MPI_Allreduce(sendbuf,recvbuf,count,datatype,op,comm);
-
 	  MPIpm_unpackscalar(recvbuf,SvRV(recvref),datatype);
 	  free(sendbuf);
 	  free(recvbuf);
 	  MPIpm_errhandler("MPI_Allreduce",ret);
 	}
-
 
 int
 MPI_Scatter(sendref, sendcnt, sendtype, recvref, recvcnt, recvtype, root, comm)
@@ -865,7 +796,6 @@ MPI_Scatter(sendref, sendcnt, sendtype, recvref, recvcnt, recvtype, root, comm)
       CODE:
 	if (! SvROK(sendref) || ! SvROK(recvref))
             croak("MPI_Scatter: First and Fourth arguments must be references!");
-
 	if (SvTYPE(SvRV(sendref)) == SVt_PVAV)
         {
             int rank,len;
@@ -886,7 +816,6 @@ MPI_Scatter(sendref, sendcnt, sendtype, recvref, recvcnt, recvtype, root, comm)
 	  sendbuf = (void*)calloc(MPIpm_bufsize(sendtype,sendcnt)+1,1);
 	  recvbuf = (void*)calloc(MPIpm_bufsize(recvtype,recvcnt)+1,1);
 	  MPIpm_packscalar(sendbuf,SvRV(sendref),sendtype);
-
 	  ret = MPI_Scatter(sendbuf,sendcnt,sendtype,recvbuf,recvcnt,recvtype,root,comm);
 	  MPIpm_unpackscalar(recvbuf,SvRV(recvref),recvtype);
 #ifdef WHY_DOES_THIS_MAKE_IT_SEGFAULT
@@ -895,7 +824,6 @@ MPI_Scatter(sendref, sendcnt, sendtype, recvref, recvcnt, recvtype, root, comm)
 #endif
 	  MPIpm_errhandler("MPI_Scatter",ret);
 	}
-
 
 int
 MPI_Gather(sendref, sendcnt, sendtype, recvref, recvcnt, recvtype, root, comm)
@@ -913,7 +841,6 @@ MPI_Gather(sendref, sendcnt, sendtype, recvref, recvcnt, recvtype, root, comm)
       CODE:
 	if (! SvROK(sendref) || ! SvROK(recvref))
             croak("MPI_Gather: First and Fourth arguments must be references!");
-
 	if (SvTYPE(SvRV(sendref)) == SVt_PVAV ||
             SvTYPE(SvRV(recvref)) == SVt_PVAV)
 	{
@@ -922,9 +849,7 @@ MPI_Gather(sendref, sendcnt, sendtype, recvref, recvcnt, recvtype, root, comm)
 	  sendbuf = (void*)malloc(MPIpm_bufsize(sendtype,sendcnt));
 	  recvbuf = (void*)malloc(MPIpm_bufsize(recvtype,recvcnt));
 	  MPIpm_packscalar(sendbuf,SvRV(sendref),sendtype);
-
 	  ret = MPI_Gather(sendbuf,sendcnt,sendtype,recvbuf,recvcnt,recvtype,root,comm);
-
 	  MPIpm_unpackscalar(recvbuf,SvRV(recvref),recvtype);
 	  free(sendbuf);
 	  free(recvbuf);
@@ -951,7 +876,6 @@ MPI_Sendrecv(sendref, sendcount, sendtype, dest, sendtag, recvref, recvcount, re
       PPCODE:
 	if (! SvROK(sendref) || ! SvROK(recvref))
             croak("MPI_Sendrecv: First and Fourth arguments must be references!");
-
 	if (SvTYPE(SvRV(sendref)) == SVt_PVAV &&
             SvTYPE(SvRV(recvref)) == SVt_PVAV)
 	{
@@ -962,7 +886,6 @@ MPI_Sendrecv(sendref, sendcount, sendtype, dest, sendtag, recvref, recvcount, re
 	    ret = MPI_Sendrecv(sendbuf, sendcount, sendtype, dest, sendtag,
                                recvbuf, recvcount, recvtype, source, recvtag,
                                comm, &status);
-
 	    MPIpm_unpackarray(recvbuf,&array,recvtype,recvcount);
 	    MPIpm_errhandler("MPI_Sendrecv",ret);
 	} else {
@@ -974,13 +897,11 @@ MPI_Sendrecv(sendref, sendcount, sendtype, dest, sendtag, recvref, recvcount, re
 	  ret = MPI_Sendrecv(sendbuf, sendcount, sendtype, dest,
                              sendtag, recvbuf, recvcount, recvtype,
 			     source, recvtag, comm, &status);
-
 	  MPIpm_unpackscalar(recvbuf,SvRV(recvref),recvtype);
 	  free(sendbuf);
 	  free(recvbuf);
 	  MPIpm_errhandler("MPI_Sendrecv",ret);
 	}
-
 	/* return the status as a 4 element array:
 	 * (count,MPI_SOURCE,MPI_TAG,MPI_ERROR) */
 	XPUSHs(sv_2mortal(newSViv(status.count)));
