@@ -821,54 +821,33 @@ MPI_Gather(sendref, sendcnt, sendtype, recvref, recvcnt, recvtype, root, comm)
 	  MPIpm_errhandler("MPI_Gather",ret);
 	}
 
-int
-MPI_Sendrecv(sendref, sendcount, sendtype, dest, sendtag, recvref, recvcount, recvtype, source, recvtag, comm)
-	SV *	sendref
-	int	sendcount
-	MPI_Datatype	sendtype
-	int	dest
-	int	sendtag
-	SV *	recvref
-	int	recvcount
-	MPI_Datatype	recvtype
-	int	source
-	int	recvtag
-	MPI_Comm	comm
-      PREINIT:
-        void* sendbuf, *recvbuf;
-        int ret;
-	MPI_Status status;
-      PPCODE:
-	if (! SvROK(sendref) || ! SvROK(recvref))
-            croak("MPI_Sendrecv: First and Fourth arguments must be references!");
-	if (SvTYPE(SvRV(sendref)) == SVt_PVAV &&
-            SvTYPE(SvRV(recvref)) == SVt_PVAV)
-	{
-            AV* array = (AV*) SvRV(recvref);
-	    int len;
-	    recvbuf = malloc(MPIpm_bufsize(recvtype, recvcount));
-	    len = MPIpm_packarray(&sendbuf, (AV*)SvRV(sendref), sendtype, sendcount);
-	    ret = MPI_Sendrecv(sendbuf, sendcount, sendtype, dest, sendtag,
-                               recvbuf, recvcount, recvtype, source, recvtag,
-                               comm, &status);
-	    MPIpm_unpackarray(recvbuf,&array,recvtype,recvcount);
-	    MPIpm_errhandler("MPI_Sendrecv",ret);
-	} else {
-	  sendbuf = (void*)malloc(MPIpm_bufsize(sendtype,sendcount));
-	  recvbuf = (void*)malloc(MPIpm_bufsize(recvtype,recvcount));
-	  MPIpm_packscalar(sendbuf,SvRV(sendref),sendtype);
-          MPIpm_packscalar(recvbuf,SvRV(recvref),recvtype);
-	  ret = MPI_Sendrecv(sendbuf, sendcount, sendtype, dest,
-                             sendtag, recvbuf, recvcount, recvtype,
-			     source, recvtag, comm, &status);
-	  MPIpm_unpackscalar(recvbuf,SvRV(recvref),recvtype);
-	  free(sendbuf);
-	  free(recvbuf);
-	  MPIpm_errhandler("MPI_Sendrecv",ret);
-	}
-	/* return the status as a 4 element array:
-	 * (count,MPI_SOURCE,MPI_TAG,MPI_ERROR) */
-	XPUSHs(sv_2mortal(newSViv(status.count)));
-	XPUSHs(sv_2mortal(newSViv(status.MPI_SOURCE)));
-	XPUSHs(sv_2mortal(newSViv(status.MPI_TAG)));
-	XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
+void
+MPI_Sendrecv(SV * send_sv, int dest, int sendtag, SV * recv_sv, int source, int recvtag, MPI_Comm comm=MPI_COMM_WORLD)
+	PREINIT:
+		pdl * send_pdl;
+		pdl * recv_pdl;
+		int err_code;
+		MPI_Status status;
+	CODE:
+		send_pdl = (pdl *) SvIV(send_sv);
+		recv_pdl = (pdl *) SvIV(recv_sv);
+		PDL_CHKMAGIC(send_pdl);
+		PDL_CHKMAGIC(recv_pdl);
+		err_code = MPI_Sendrecv(
+			 send_pdl->data,
+			 send_pdl->nvals,
+			 pdl_mpi_typemap(send_pdl->datatype),
+			 dest,
+			 sendtag,
+			 recv_pdl->data,
+			 recv_pdl->nvals,
+			 pdl_mpi_typemap(recv_pdl->datatype),
+			 source,
+			 recvtag,
+			 comm,
+                         &status);
+		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Sendrecv", err_code);
+		XPUSHs(sv_2mortal(newSViv(status.count)));
+		XPUSHs(sv_2mortal(newSViv(status.MPI_SOURCE)));
+		XPUSHs(sv_2mortal(newSViv(status.MPI_TAG)));
+		XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
