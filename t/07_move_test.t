@@ -7,8 +7,8 @@ use PDL::Parallel::MPI;
 mpirun(2);
 
 MPI_Init();
-$rank = MPI_Comm_rank();
-$a=$rank * ones(2);
+my $rank = MPI_Comm_rank();
+my $a=$rank * ones(2);
 print "rank = $rank".$a,"\n";
 $a->move( 1 => 0);
 print "rank = $rank".$a,"\n";

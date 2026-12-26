@@ -7,20 +7,19 @@ use PDL::Parallel::MPI;
 mpirun(4);
 
 MPI_Init();
-$rank = MPI_Comm_rank();
-$a=($rank+1) * sequence(4);
+my $rank = MPI_Comm_rank();
+my $a=($rank+1) * sequence(4);
 
-
-$b = $a->allgather();
+my $b = $a->allgather();
 print "rank = $rank, b=$b" if $rank == 1;
 
 print "ok 1\n"  if $rank ==1 && $b->at(1,3) == 4;
 print "nok 1\n" if $rank ==1 && $b->at(1,3) != 4;
 
-$c = zeroes(16);
-allgather( 
+my $c = zeroes(16);
+allgather(
 	source 	=> $a ,
-	dest	=> $c 
+	dest	=> $c
 	);
 print "rank = $rank, c=$c\n" if $rank == 1;
 print "ok 2\n"  if $rank ==1 && $c->at(14) == 8;

@@ -7,16 +7,16 @@ use PDL::Parallel::MPI;
 mpirun(4);
 
 MPI_Init();
-$rank = MPI_Comm_rank();
-$a=$rank * (sequence(4)+1);
-$b=zeroes($a->dims);
+my $rank = MPI_Comm_rank();
+my $a=$rank * (sequence(4)+1);
+my $b=zeroes($a->dims);
 
 
 if ($rank == 2) {
 	print "rank = $rank, a=$a\n";
 	print "rank = $rank, b=$b\n";
 }
-$b=$a->alltoall;
+my $b=$a->alltoall;
 if ($rank == 2) {
 	print "rank = $rank, a=$a\n" ;
 	print "rank = $rank, b=$b\n" ;

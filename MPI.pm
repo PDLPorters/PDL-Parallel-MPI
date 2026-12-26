@@ -93,7 +93,6 @@ use strict;
 use Carp;
 use vars qw($VERSION @ISA %EXPORT_TAGS @EXPORT_OK
 	    $errno $errstr $exceptions @EXPORT);
-	
 
 =head2 mpirun
 
@@ -229,7 +228,7 @@ be pre-allocated to be the same size and datatype on all processes.
 	$pdl->broadcast($root,$comm);  # $root and $comm optional
 
 =for example
-	
+
 	# example
 	$a=$rank * ones(4);
 	$a->broadcast(3);
@@ -386,7 +385,7 @@ or simply specify the dimensions of the destionation ndarray.
 	# usage (all arguments are optional, but see above).
 	# may be used as a PDL method, which simply sets the
 	# source argument.
-	
+
 	$dest_pdl = scatter(
 		source => $src_pdl,
 		dest   => $dest_pdl,
@@ -754,7 +753,7 @@ sub reduce_and_scatter
 
 	$recv_count = (ref $args{'recv_count'} eq 'PDL') ? $args{'recv_count'} :
 		main::ones($comm_size) * $source->nelem / $comm_size;
-	
+
 	# mpi requires an int[]
 	# on my machine int is the pdl long.
 	# if that's not the case on your machine, things will break.
@@ -787,7 +786,7 @@ sub PDL::scan
 {
 	my $pdl=shift;
 	scan(source=>$pdl,@_);
-}	
+}
 
 sub PDL::allreduce
 {

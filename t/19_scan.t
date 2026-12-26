@@ -7,11 +7,11 @@ use PDL::Parallel::MPI;
 mpirun(4);
 
 MPI_Init();
-$rank = MPI_Comm_rank();
-$a=$rank * (sequence(4)+1);
+my $rank = MPI_Comm_rank();
+my $a=$rank * (sequence(4)+1);
 
-$b=$a->scan; #use default op=>'+'
-$c=$a->scan(op=>'max');
+my $b=$a->scan; #use default op=>'+'
+my $c=$a->scan(op=>'max');
 print "rank = $rank, b=$b\n" ;
 print "rank = $rank, c=$c\n" ;
 

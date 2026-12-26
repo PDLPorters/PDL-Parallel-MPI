@@ -4,7 +4,7 @@ use warnings;
 BEGIN {
 	unless (@ARGV) {
 		print "1..2\n";
-		$ret = system("mpirun -np 2 $0 yes");
+		my $ret = system("mpirun -np 2 $0 yes");
 		print ($ret ? "nok 2\n" : "ok 2\n") ;
 		exit;
 	}
@@ -17,20 +17,20 @@ use PDL::Parallel::MPI;
 
 MPI_Init();
 
-$my_rank = MPI_Comm_rank(MPI_COMM_WORLD);
-$p = MPI_Comm_size(MPI_COMM_WORLD);
+my $my_rank = MPI_Comm_rank(MPI_COMM_WORLD);
+my $p = MPI_Comm_size(MPI_COMM_WORLD);
 
 #print "pid = $$, rank = $my_rank\n";
-$tag = 0;
+my $tag = 0;
 if ($my_rank != 0) {
-    $message = long(31337);
-    $dest = 0;
+    my $message = long(31337);
+    my $dest = 0;
     MPI_Send($$message, $dest, $tag, MPI_COMM_WORLD);
 } else {
     # my_rank == 0
-    $message = long(1);
+    my $message = long(1);
     for $source (1..$p-1) {
-	@status = MPI_Recv($$message, $source, $tag, MPI_COMM_WORLD);
+	my @status = MPI_Recv($$message, $source, $tag, MPI_COMM_WORLD);
 	printf("Received: \"%s\" from $source\n", $message);
 	printf("Status: (" . (join ', ',@status) . ")\n");
         if($message == 31337) {
