@@ -1,10 +1,10 @@
 use strict;
 use warnings;
 
-BEGIN { 
+BEGIN {
 	unless (@ARGV) {
-		print "1..3\n"; 
-		$ret = system("mpirun -np 3 $0 yes");
+		print "1..3\n";
+		my $ret = system("mpirun -np 3 $0 yes");
 		print STDERR "mpirun error\n" if $ret;
 		print ($ret == 0 ? "ok 3\n" : "nok 3\n");
 		exit;
@@ -15,8 +15,8 @@ use PDL;
 use PDL::Parallel::MPI;
 
 MPI_Init();
-$rank = MPI_Comm_rank();
-$a=$rank * ones(2);
+my $rank = MPI_Comm_rank();
+my $a=$rank * ones(2);
 print "rank = $rank".$a,"\n";
 $a->mpi_rotate();
 print "rank = $rank".$a,"\n";

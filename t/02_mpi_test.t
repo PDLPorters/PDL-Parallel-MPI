@@ -1,9 +1,9 @@
 use strict;
 use warnings;
 
-BEGIN { 
+BEGIN {
 	unless (@ARGV) {
-		print "1..2\n"; 
+		print "1..2\n";
 		print "ok 1\n";
 		my $ret = system("mpirun -np 2 $0 yes");
 		print STDERR "mpirun error\n" if $ret;

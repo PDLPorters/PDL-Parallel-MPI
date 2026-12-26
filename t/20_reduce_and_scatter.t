@@ -7,9 +7,9 @@ use PDL::Parallel::MPI;
 mpirun(4);
 
 MPI_Init();
-$rank = MPI_Comm_rank();
-$a=$rank * (sequence(4)+1);
-$b=$a->reduce_and_scatter; 
+my $rank = MPI_Comm_rank();
+my $a=$rank * (sequence(4)+1);
+my $b=$a->reduce_and_scatter;
 print "rank = $rank, b=$b\n" ;
 
 print "ok 1\n"   if $rank == 2 && sum($b) == 18;
