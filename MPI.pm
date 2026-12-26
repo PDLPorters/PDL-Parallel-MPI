@@ -864,27 +864,17 @@ my %constants = qw(MPI_2COMPLEX            MPI_Datatype
 		   MPI_UNEQUAL             undef
 		   MPI_VERSION             undef);
 
-my @funcs =     qw(&MPI_Send &MPI_Recv &MPI_Barrier &MPI_Bcast &MPI_Comm_size
-		   &MPI_Comm_rank &MPI_Wtime &MPI_Wtick &MPI_Init &MPI_Finalize &MPI_Initialized
-		   &MPI_Abort &MPI_Reduce &MPI_Allreduce &MPI_Scatter &MPI_Gather &MPI_Sendrecv);
+my @funcs = qw(
+  MPI_Send MPI_Recv MPI_Barrier MPI_Bcast MPI_Comm_size
+  MPI_Comm_rank MPI_Wtime MPI_Wtick MPI_Init MPI_Finalize MPI_Initialized
+  MPI_Abort MPI_Reduce MPI_Allreduce MPI_Scatter MPI_Gather MPI_Sendrecv
+  MPI_Allgather
+);
 
 @EXPORT = (
-	keys %constants,
-	@funcs,
-	qw/
-	reduce
-	send
-	receive
-	status2hash
-	scatter
-	gather
-	allgather
-	mpirun
-	alltoall
-	allreduce
-	reduce_and_scatter
-	scan
-	/);
+  keys %constants,
+  @funcs,
+);
 
 1;
 
