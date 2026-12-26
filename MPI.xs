@@ -467,7 +467,7 @@ MPI_Init()
         /* Call the actual function */
 	MPIpm_errhandler("MPI_Init",MPI_Init(&argc, &argv));
         /* Allow later MPI funcs to return to our error handler */
-	MPI_Errhandler_set(MPI_COMM_WORLD, MPI_ERRORS_RETURN);
+	MPI_Comm_set_errhandler(MPI_COMM_WORLD, MPI_ERRORS_RETURN);
 	/* debug */
 #ifdef ARGV_DEBUG
 	printf("[%d] argc=%d\n",getpid(),argc);
