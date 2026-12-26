@@ -10,6 +10,7 @@ MPI_Win                                         T_PTROBJ
 MPI_File                                        T_PTROBJ
 MPI_Session                                     T_PTROBJ
 MPI_Status *                                    T_PTROBJ
+MPI_Request *                                   T_PTROBJ
 void *                                          T_PTROBJ
 int *                                           T_PTROBJ
 char **                                         T_PTROBJ

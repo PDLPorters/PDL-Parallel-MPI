@@ -383,7 +383,7 @@ comm_size(MPI_Comm comm=MPI_COMM_WORLD)
         RETVAL
 	
 		
-void *
+MPI_Request *
 xs_send_nonblocking(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
 		pdl *p;
@@ -402,7 +402,7 @@ xs_send_nonblocking(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	OUTPUT:
 		RETVAL
 
-void *
+MPI_Request *
 xs_receive_nonblocking(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
 		pdl *p;
@@ -422,13 +422,13 @@ xs_receive_nonblocking(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 		RETVAL
 
 void
-request_wait(void * request)
+request_wait(MPI_Request * request)
 	CODE:
 		MPIpm_errhandler("request_wait",
 			MPI_Wait(  (MPI_Request *)  request,&global_status));
 
 int
-request_test(void * request)
+request_test(MPI_Request * request)
 	CODE:
 		MPIpm_errhandler("request_test",
 			MPI_Test(  (MPI_Request *)  request,&RETVAL,&global_status));
