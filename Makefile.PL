@@ -45,6 +45,7 @@ WriteMakefile(
   CC => 'mpicc',
   LIBS => [$libs],
   INC => PDL_INCLUDE()." $inc",
+  TYPEMAPS => [PDL_TYPEMAP()],
   depend => {
     'MPI$(OBJ_EXT)' => 'mpi_const.inc',
   },

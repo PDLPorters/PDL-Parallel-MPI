@@ -155,25 +155,19 @@ BOOT:
 #include "mpi_const.inc"
 
 void
-MPI_Send(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
+MPI_Send(pdl *p,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl *p;
 		int retval;
 	CODE:
-		p = (pdl *) SvIV(sv);
-		PDL_CHKMAGIC(p);
 		retval = MPI_Send(p->data,p->nvals, pdl_mpi_typemap(p->datatype),dest,tag,comm);
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Send",retval);
 
 void
-MPI_Recv(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
+MPI_Recv(pdl *p,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl *p;
 		int retval;
 		MPI_Status status;
 	PPCODE:
-		p = (pdl *) SvIV(sv);
-		PDL_CHKMAGIC(p);
 		retval =
 		MPI_Recv(p->data,p->nvals, pdl_mpi_typemap(p->datatype),
 				source,tag,comm,&status);
@@ -184,33 +178,26 @@ MPI_Recv(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 		XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
 
 void
-MPI_Bcast(SV * sv,int root=0, MPI_Comm comm = MPI_COMM_WORLD)
+MPI_Bcast(pdl * p,int root=0, MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
-		pdl *p;
 		int retval;
 	CODE:
-		p = (pdl *) SvIV(sv);
-		PDL_CHKMAGIC(p);
 		retval =
 		MPI_Bcast(p->data,p->nvals, pdl_mpi_typemap(p->datatype),root,comm);
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Bcast",retval);
 
 void
-MPI_Scatter(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WORLD)
+MPI_Scatter(SV * source_sv, pdl * dest_pdl, int root=0, MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
 		int rank;
 		pdl * source_pdl;
-		pdl * dest_pdl;
 		int err_code;
 		void * source_data;
 		MPI_Datatype sendtype;
 	CODE:
         MPIpm_errhandler("MPI_Comm_rank", MPI_Comm_rank(comm,&rank));
-		dest_pdl = (pdl *) SvIV(dest_sv);
-		PDL_CHKMAGIC(dest_pdl);
 		if (rank == root) {
-			source_pdl=(pdl *) SvIV(source_sv);
-			PDL_CHKMAGIC(source_pdl);
+			source_pdl=PDL->SvPDLV(source_sv);
 			source_data = source_pdl->data;
 			sendtype=pdl_mpi_typemap(source_pdl->datatype);
 		} else {
@@ -228,10 +215,9 @@ MPI_Scatter(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_W
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Scatter", err_code);
 
 void
-MPI_Gather(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WORLD)
+MPI_Gather(pdl * source_pdl, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
 		int rank;
-		pdl * source_pdl;
 		pdl * dest_pdl;
 		int err_code;
 		void * dest_data;
@@ -239,11 +225,8 @@ MPI_Gather(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WO
 		MPI_Datatype desttype;
 	CODE:
         MPIpm_errhandler("MPI_Comm_rank", MPI_Comm_rank(comm,&rank));
-		source_pdl = (pdl *) SvIV(source_sv);
-		PDL_CHKMAGIC(source_pdl);
 		if (rank == root) {
-			dest_pdl=(pdl *) SvIV(dest_sv);
-			PDL_CHKMAGIC(dest_pdl);
+			dest_pdl=PDL->SvPDLV(dest_sv);
 			dest_data = dest_pdl->data;
 			desttype=pdl_mpi_typemap(dest_pdl->datatype);
 		} else {
@@ -257,16 +240,10 @@ MPI_Gather(SV * source_sv, SV * dest_sv, int root=0, MPI_Comm comm = MPI_COMM_WO
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Gather", err_code);
 
 void
-MPI_Allgather(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
+MPI_Allgather(pdl * source_pdl, pdl * dest_pdl,  MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
-		pdl * source_pdl;
-		pdl * dest_pdl;
 		int err_code;
 	CODE:
-		source_pdl = (pdl *) SvIV(source_sv);
-		dest_pdl   = (pdl *) SvIV(dest_sv);
-		PDL_CHKMAGIC(dest_pdl);
-		PDL_CHKMAGIC(source_pdl);
 		err_code = MPI_Allgather(
 			 source_pdl->data, source_pdl->nvals, pdl_mpi_typemap(source_pdl->datatype),
 			 dest_pdl->data,   source_pdl->nvals, pdl_mpi_typemap(dest_pdl->datatype),
@@ -274,19 +251,13 @@ MPI_Allgather(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Allgather", err_code);
 
 void
-xs_alltoall(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
+xs_alltoall(pdl * source_pdl, pdl * dest_pdl,  MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
-		pdl * source_pdl;
-		pdl * dest_pdl;
 		int err_code;
 		int comm_size;
 		int send_count, recv_count;
 	CODE:
         MPIpm_errhandler("MPI_Comm_size",  MPI_Comm_size(comm,&comm_size));
-		source_pdl = (pdl *) SvIV(source_sv);
-		dest_pdl = (pdl *) SvIV(dest_sv);
-		PDL_CHKMAGIC(source_pdl);
-		PDL_CHKMAGIC(dest_pdl);
 		send_count = ((double) source_pdl->nvals) / comm_size;
 		recv_count = ((double) dest_pdl->nvals) / comm_size;
 		err_code = MPI_Alltoall(
@@ -296,20 +267,16 @@ xs_alltoall(SV * source_sv, SV * dest_sv,  MPI_Comm comm = MPI_COMM_WORLD)
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Alltoall", err_code);
 
 void
-MPI_Reduce(SV * source_sv, SV * dest_sv, char * op="+", int root=0,  MPI_Comm comm=MPI_COMM_WORLD)
+MPI_Reduce(pdl * source_pdl, SV * dest_sv, char * op="+", int root=0,  MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl * source_pdl;
 		pdl * dest_pdl;
 		int err_code;
 		int rank;
 		void * dest_data;
 	CODE:
         MPIpm_errhandler("MPI_Comm_rank", MPI_Comm_rank(comm,&rank));
-		source_pdl = (pdl *) SvIV(source_sv);
-		PDL_CHKMAGIC(source_pdl);
 		if (rank == root) {
-			dest_pdl = (pdl *) SvIV(dest_sv);
-			PDL_CHKMAGIC(dest_pdl);
+			dest_pdl = PDL->SvPDLV(dest_sv);
 			dest_data = dest_pdl->data;
 		}
 		err_code = MPI_Reduce(
@@ -322,16 +289,10 @@ MPI_Reduce(SV * source_sv, SV * dest_sv, char * op="+", int root=0,  MPI_Comm co
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Reduce", err_code);
 
 void
-MPI_Allreduce(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
+MPI_Allreduce(pdl * source_pdl, pdl * dest_pdl, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl * source_pdl;
-		pdl * dest_pdl;
 		int err_code;
 	CODE:
-		source_pdl = (pdl *) SvIV(source_sv);
-		dest_pdl = (pdl *) SvIV(dest_sv);
-		PDL_CHKMAGIC(source_pdl);
-		PDL_CHKMAGIC(dest_pdl);
 		err_code = MPI_Allreduce(
 			 source_pdl->data,
 			 dest_pdl->data,
@@ -342,16 +303,10 @@ MPI_Allreduce(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_CO
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Allreduce", err_code);
 
 void
-xs_scan(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
+xs_scan(pdl * source_pdl, pdl * dest_pdl, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl * source_pdl;
-		pdl * dest_pdl;
 		int err_code;
 	CODE:
-		source_pdl = (pdl *) SvIV(source_sv);
-		dest_pdl = (pdl *) SvIV(dest_sv);
-		PDL_CHKMAGIC(source_pdl);
-		PDL_CHKMAGIC(dest_pdl);
 		err_code = MPI_Scan(
 			 source_pdl->data,
 			 dest_pdl->data,
@@ -362,19 +317,10 @@ xs_scan(SV * source_sv, SV * dest_sv, char * op="+",  MPI_Comm comm=MPI_COMM_WOR
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Scan", err_code);
 
 void
-xs_reduce_scatter(SV * source_sv, SV * dest_sv, SV * recv_count_sv, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
+xs_reduce_scatter(pdl * source_pdl, pdl * dest_pdl, pdl * recv_count_pdl, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl * source_pdl;
-		pdl * dest_pdl;
-		pdl * recv_count_pdl;
 		int err_code;
 	CODE:
-		source_pdl = (pdl *) SvIV(source_sv);
-		dest_pdl = (pdl *) SvIV(dest_sv);
-		recv_count_pdl = (pdl *) SvIV(recv_count_sv);
-		PDL_CHKMAGIC(source_pdl);
-		PDL_CHKMAGIC(dest_pdl);
-		PDL_CHKMAGIC(recv_count_pdl);
 		if (recv_count_pdl->datatype != PDL_L) croak("recv_count must be of type PDL_L\n");
 		err_code = MPI_Reduce_scatter(
 			 source_pdl->data,
@@ -393,14 +339,11 @@ MPI_Comm_size(MPI_Comm comm=MPI_COMM_WORLD)
         RETVAL
 
 MPI_Request *
-xs_send_nonblocking(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
+xs_send_nonblocking(pdl *p,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl *p;
 		int err_code;
 		MPI_Request * request;
 	CODE:
-		p = (pdl *) SvIV(sv);
-		PDL_CHKMAGIC(p);
 		request = malloc(sizeof (MPI_Request));
 		err_code = MPI_Isend(
 			p->data, p->nvals, pdl_mpi_typemap(p->datatype),
@@ -411,14 +354,11 @@ xs_send_nonblocking(SV *sv,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 		RETVAL
 
 MPI_Request *
-xs_receive_nonblocking(SV *sv,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
+xs_receive_nonblocking(pdl *p,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl *p;
 		int retval;
 		MPI_Request * request;
 	CODE:
-		p = (pdl *) SvIV(sv);
-		PDL_CHKMAGIC(p);
 		request = malloc(sizeof (MPI_Request));
 		retval = MPI_Irecv(
 			p->data, p->nvals, pdl_mpi_typemap(p->datatype),
@@ -593,17 +533,11 @@ MPI_Abort(comm, errorcode)
 	MPIpm_errhandler("MPI_Abort", MPI_Abort(comm,errorcode));
 
 void
-MPI_Sendrecv(SV * send_sv, int dest, int sendtag, SV * recv_sv, int source, int recvtag, MPI_Comm comm=MPI_COMM_WORLD)
+MPI_Sendrecv(pdl * send_pdl, int dest, int sendtag, pdl * recv_pdl, int source, int recvtag, MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
-		pdl * send_pdl;
-		pdl * recv_pdl;
 		int err_code;
 		MPI_Status status;
 	CODE:
-		send_pdl = (pdl *) SvIV(send_sv);
-		recv_pdl = (pdl *) SvIV(recv_sv);
-		PDL_CHKMAGIC(send_pdl);
-		PDL_CHKMAGIC(recv_pdl);
 		err_code = MPI_Sendrecv(
 			 send_pdl->data,
 			 send_pdl->nvals,
