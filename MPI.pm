@@ -890,27 +890,18 @@ responsibility for the damage/destruction of your data/computer/sanity.
 
 =head1 AUTHOR
 
-Darin McGill
-darin@ocf.berkeley.edu
+Originally in 2002: Darin McGill C<darin@ocf.berkeley.edu>
 
-If you find this module useful, please let me know.
-I very much appreciate bug reports, suggestions and other feedback.
+Now the PDL Porters, including Ed J.
 
 =head1 ACKNOWLEDGEMENTS
 
-This module is an extension of Parallel::MPI written by Josh Wilmes and Chris Stevens.
-Signifigant portions of code has been copied from Parallel::MPI verbatim.
-Used with permission.  Josh and Chris did most of the work to make perl's built in
-datatypes (scalars, arrays) work with MPI.  I rely heavily on their work for
-MPI intitialization and error handling.
+Version 0.02 of this module was an extension of/inspired by
+L<Parallel::MPI> written by Josh Wilmes and Chris Stevens.
+It is now re-imagineered to be fully a PDL module only.
 
 The diagrams in this document were inspired by and are
 similar to diagrams found in MPI-The Complete Reference.
-
-Sections of code from the main PDL distribution (such as header files,
-and code from PDL::CallExt.xs) were used extensively in development.
-Many thanks to the PDL developers for their help, and of course, for
-creating the PDL system in the first place.
 
 =head1 SEE ALSO
 
