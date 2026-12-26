@@ -7,6 +7,7 @@
 - removed get_status, have various functions return 4-element status list instead
 - removed PDL methods, functions take ndarrays only
 - removed e.g. comm_size, use MPI-idiomatic MPI_Comm_size
+- status2hash changed count to bytes, as that's what was previously returned
 
 0.02 2002-05-23
 - first CPAN release

@@ -286,17 +286,17 @@ sub PDL::Parallel::MPI::request::test
 status2hash returns a hashref which contains the status of the passed-in
 status list, as returned by C<MPI_Recv>, C<request_wait>, and all
 after the first retval of C<request_test>.
-The fields are C<count>, C<source>, C<tag>, and C<error>.
+The fields are C<bytes>, C<source>, C<tag>, and C<error>.
 
 =for usage
 
-	print ${status2hash(@status_list)}{count};
+	print ${status2hash(@status_list)}{bytes};
 
 =cut
 
 sub status2hash {
 	return {
-		count => $_[0],
+		bytes => $_[0],
 		source => $_[1],
 		tag => $_[2],
 		error => $_[3],
