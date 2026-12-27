@@ -376,12 +376,13 @@ request_wait(MPI_Request * request)
 		XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
 
 void
-request_test(MPI_Request * request)
+MPI_Test(MPI_Request * request)
 	PPCODE:
                 int ret;
 		MPI_Status status;
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Test",
 			MPI_Test(  (MPI_Request *)  request,&ret,&status));
+		XPUSHs(sv_2mortal(newSViv(ret)));
 		int bytes = 0;
 		MPI_Get_count(&status, MPI_BYTE, &bytes);
 		XPUSHs(sv_2mortal(newSViv(bytes)));
