@@ -21,12 +21,8 @@ PDL::Parallel::MPI - move PDL objects around parallel systems with the MPI libra
 =head1 MPI STANDARD CALLS
 
 Most of the functions from the MPI standard may be used
-from this module on regular perl data.
-This is functionallity inherited from the Parallel::MPI module.
-Read the documentation for Parallel::MPI to see how to use.
-
-One may mix mpi calls on perl built-in-datatypes
-and mpi calls on ndarrays.
+from this module on PDL data only.
+This is a difference from the Parallel::MPI module.
 
 	use PDL;
 	use PDL::Parallel::MPI;
@@ -99,8 +95,8 @@ use vars qw($VERSION @ISA %EXPORT_TAGS @EXPORT_OK
 
 =for ref
 
-Typically one would invoke a mpi program using mpirun,
-which comes with your mpi compiler.
+Typically one would invoke a MPI program using mpirun,
+which comes with your MPI compiler.
 This function simply a dirty hack which makes
 a script to invoke itself using that program.
 
@@ -736,8 +732,7 @@ sub reduce_and_scatter
 
 	$recv_count = (ref $args{'recv_count'} eq 'PDL') ? $args{'recv_count'} :
 		main::ones($comm_size) * $source->nelem / $comm_size;
-	
-	# mpi requires an int[]
+	# MPI requires an int[]
 	# on my machine int is the pdl long.
 	# if that's not the case on your machine, things will break.
 	$recv_count = main::long($recv_count);
