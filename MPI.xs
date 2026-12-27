@@ -333,7 +333,7 @@ MPI_Comm_size(MPI_Comm comm=MPI_COMM_WORLD)
         RETVAL
 
 MPI_Request *
-xs_send_nonblocking(pdl *p,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
+MPI_Isend(pdl *p,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
 		int err_code;
 		MPI_Request * request;
