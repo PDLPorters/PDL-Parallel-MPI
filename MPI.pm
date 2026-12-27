@@ -300,7 +300,7 @@ sub PDL::receive_nonblocking
 sub PDL::Parallel::MPI::request::wait
 {
 	my $self=shift;
-	PDL::Parallel::MPI::request_wait($$self);
+	MPI_Wait($$self);
 }
 
 sub PDL::Parallel::MPI::request::test
@@ -314,7 +314,7 @@ sub PDL::Parallel::MPI::request::test
 =for ref
 
 status2hash returns a hashref which contains the status of the passed-in
-status list, as returned by C<MPI_Recv>, C<request_wait>, and all
+status list, as returned by C<MPI_Recv>, C<MPI_Wait>, and all
 after the first retval of C<MPI_Test>.
 The fields are C<bytes>, C<source>, C<tag>, and C<error>.
 
@@ -897,8 +897,8 @@ my @funcs = qw(
   MPI_Send MPI_Recv MPI_Barrier MPI_Bcast MPI_Comm_size
   MPI_Comm_rank MPI_Wtime MPI_Wtick MPI_Init MPI_Finalize MPI_Initialized
   MPI_Abort MPI_Reduce MPI_Allreduce MPI_Scatter MPI_Gather MPI_Sendrecv
-  MPI_Allgather MPI_Test MPI_Alltoall MPI_Scan MPI_Reduce_scatter
-  MPI_Isend MPI_Irecv
+  MPI_Allgather MPI_Alltoall MPI_Scan MPI_Reduce_scatter
+  MPI_Isend MPI_Irecv MPI_Test MPI_Wait
   mpirun in_mpi status2hash
 );
 

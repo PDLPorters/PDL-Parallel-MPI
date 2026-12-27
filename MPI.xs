@@ -363,7 +363,7 @@ MPI_Irecv(pdl *p,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 		RETVAL
 
 void
-request_wait(MPI_Request * request)
+MPI_Wait(MPI_Request * request)
 	PPCODE:
 		MPI_Status status;
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Wait",
