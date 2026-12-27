@@ -311,7 +311,7 @@ MPI_Scan(pdl * source_pdl, pdl * dest_pdl, char * op="+",  MPI_Comm comm=MPI_COM
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Scan", err_code);
 
 void
-xs_reduce_scatter(pdl * source_pdl, pdl * dest_pdl, pdl * recv_count_pdl, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
+MPI_Reduce_scatter(pdl * source_pdl, pdl * dest_pdl, pdl * recv_count_pdl, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
 		int err_code;
 	CODE:

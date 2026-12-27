@@ -783,8 +783,8 @@ sub reduce_and_scatter
 	if (MPI_Comm_rank() == 1) {
 		print "source=$source\ndest=$dest\nrecv_count=$recv_count\nop=$op\n";
 	}
-	if ($args{'comm'}) 	{ xs_reduce_scatter($source,$dest,$recv_count,$op,$args{'comm'});}
-	else			{ xs_reduce_scatter($source,$dest,$recv_count,$op);}
+	if ($args{'comm'}) 	{ MPI_Reduce_scatter($source,$dest,$recv_count,$op,$args{'comm'});}
+	else			{ MPI_Reduce_scatter($source,$dest,$recv_count,$op);}
 	return $dest;
 }
 
@@ -897,7 +897,7 @@ my @funcs = qw(
   MPI_Send MPI_Recv MPI_Barrier MPI_Bcast MPI_Comm_size
   MPI_Comm_rank MPI_Wtime MPI_Wtick MPI_Init MPI_Finalize MPI_Initialized
   MPI_Abort MPI_Reduce MPI_Allreduce MPI_Scatter MPI_Gather MPI_Sendrecv
-  MPI_Allgather MPI_Test MPI_Alltoall MPI_Scan
+  MPI_Allgather MPI_Test MPI_Alltoall MPI_Scan MPI_Reduce_scatter
   mpirun in_mpi status2hash
 );
 
