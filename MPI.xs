@@ -104,36 +104,34 @@ SV* CoreSV;       /* Get's pointer to perl var holding core structure */
 
 MPI_Op opmap(char * op)
 {
-
-	if (! strcmp(op,"+"))	return MPI_SUM;
-	if (! strcmp(op,"*"))	return MPI_PROD;
-
-	if (! strcmp(op,"max"))	return MPI_MAX;
-	if (! strcmp(op,"min"))	return MPI_MIN;
-
-	if (! strcmp(op,"&"))	return MPI_BAND;
-	if (! strcmp(op,"|"))	return MPI_BOR;
-	if (! strcmp(op,"^"))	return MPI_BXOR;
-
-	if (! strcmp(op,"and"))	return MPI_LAND;
-	if (! strcmp(op,"or"))	return MPI_LOR;
-	if (! strcmp(op,"xor"))	return MPI_LXOR;
-	else croak("\nPDL::Parallel::MPI - \nOperator to opmap not recognized!\n");
+  dTHX;
+  if (! strcmp(op,"+"))	return MPI_SUM;
+  if (! strcmp(op,"*"))	return MPI_PROD;
+  if (! strcmp(op,"max"))	return MPI_MAX;
+  if (! strcmp(op,"min"))	return MPI_MIN;
+  if (! strcmp(op,"&"))	return MPI_BAND;
+  if (! strcmp(op,"|"))	return MPI_BOR;
+  if (! strcmp(op,"^"))	return MPI_BXOR;
+  if (! strcmp(op,"and"))	return MPI_LAND;
+  if (! strcmp(op,"or"))	return MPI_LOR;
+  if (! strcmp(op,"xor"))	return MPI_LXOR;
+  croak("PDL::Parallel::MPI: unknown operator '%s'", op);
 }
 
 MPI_Datatype pdl_mpi_typemap(int pdl_datatype)
 {
-	/*enum pdl_datatypes { PDL_B, PDL_S, PDL_US, PDL_L, PDL_F, PDL_D };*/
-	switch (pdl_datatype)
-	{
-		case PDL_B: return MPI_BYTE;
-		case PDL_S: return MPI_SHORT;
-		case PDL_US: return MPI_UNSIGNED_SHORT;
-		case PDL_L: return MPI_LONG;
-		case PDL_F: return MPI_FLOAT;
-		case PDL_D: return MPI_DOUBLE;
-	}
-	croak("pdl_mpi_typemap problem\n");
+  dTHX;
+  /*enum pdl_datatypes { PDL_B, PDL_S, PDL_US, PDL_L, PDL_F, PDL_D };*/
+  switch (pdl_datatype)
+  {
+    case PDL_B: return MPI_BYTE;
+    case PDL_S: return MPI_SHORT;
+    case PDL_US: return MPI_UNSIGNED_SHORT;
+    case PDL_L: return MPI_LONG;
+    case PDL_F: return MPI_FLOAT;
+    case PDL_D: return MPI_DOUBLE;
+  }
+  croak("pdl_mpi_typemap problem, was given PDL dtype %d\n", pdl_datatype);
 }
 
 MODULE = PDL::Parallel::MPI		PACKAGE = PDL::Parallel::MPI
