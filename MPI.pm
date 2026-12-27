@@ -12,7 +12,7 @@ PDL::Parallel::MPI - move PDL objects around parallel systems with the MPI libra
 
   MPI_Init();
   $rank = MPI_Comm_rank();
-  $a=$rank * ones(2);
+  $a=$rank * ones(4);
   print "my rank is $rank and \$a is $a\n";
   $a->move( 1 => 0);
   print "my rank is $rank and \$a is $a\n";
@@ -24,22 +24,21 @@ Most of the functions from the MPI standard may be used
 from this module on PDL data only.
 This is a difference from the Parallel::MPI module.
 
-	use PDL;
-	use PDL::Parallel::MPI;
-	mpirun(2);
+  use PDL;
+  use PDL::Parallel::MPI;
+  mpirun(2);
 
-	MPI_Init();
-	$rank = MPI_Comm_rank();
-	$pi = pdl(3.1);
-	if ($rank == 0) {
-		MPI_Send($pi,1,0,MPI_COMM_WORLD);
-	} else {
-		$message = zeroes(1);
-		$message->receive(0);
-		print "pi is $message\n";
-	}
-	MPI_Finalize();
-
+  MPI_Init();
+  $rank = MPI_Comm_rank();
+  $pi = pdl(3.1);
+  if ($rank == 0) {
+    MPI_Send($pi,1,0,MPI_COMM_WORLD);
+  } else {
+    $message = zeroes(1);
+    $message->receive(0);
+    print "pi is $message\n";
+  }
+  MPI_Finalize();
 
 =head1 MPI GENERIC CALLS
 
@@ -102,25 +101,35 @@ use vars qw($VERSION @ISA %EXPORT_TAGS @EXPORT_OK
 
 =for ref
 
-Typically one would invoke a MPI program using mpirun,
-which comes with your MPI compiler.
+Use C<mpirun> to set off your MPI program.
+
+Typically one would invoke a MPI program using C<mpirun>,
+which comes with your MPI compiler (this is overridden by the value
+of C<$ENV{MPIRUN}>).
 This function is simply a shortcut which makes
-a script invoke itself using that program. It returns a value that
-indicates an error (true) or normal execution (false).
+a script invoke itself using that program. It throws an exception
+if C<mpirun> failed.
 
 =for usage
 
-	die unless mpirun($number_of_processes);
+  mpirun($number_of_processes);
 
 =cut
 
 sub mpirun {
-	my $nprocs = shift;
-	if (not @ARGV) {
-		my $ret = system("mpirun -np $nprocs $0");
-		print STDERR "mpirun error\n" if $ret;
-		exit;
-	}
+  return if in_mpi(); # can't fork-bomb
+  my ($nprocs) = @_;
+  my $ret = system(
+    $ENV{MPIRUN} || 'mpirun',
+    '-np', $nprocs,
+    $^X, (map "-I$_", @INC),
+    $0, @ARGV,
+  );
+  if ($ret != -1) {
+    $ret = ($ret & 127) ? 128 + ($ret & 127) : ($ret >> 8);
+  }
+  die "mpirun ($ENV{MPIRUN}) returned $ret" if $ret;
+  exit;
 }
 
 =head2 in_mpi
@@ -889,7 +898,7 @@ my @funcs = qw(
   MPI_Comm_rank MPI_Wtime MPI_Wtick MPI_Init MPI_Finalize MPI_Initialized
   MPI_Abort MPI_Reduce MPI_Allreduce MPI_Scatter MPI_Gather MPI_Sendrecv
   MPI_Allgather
-  mpirun in_mpi
+  mpirun in_mpi status2hash
 );
 
 @EXPORT = (
