@@ -45,14 +45,22 @@ This is a difference from the Parallel::MPI module.
 
 =head2 MPI_Init
 
-Call this before you pass around any ndarrays or make any mpi calls.
+=for ref
+
+Initialise the MPI system.
+
+Call this before you pass around any ndarrays or make any MPI calls.
 
 	# usage:
 	MPI_Init();
 
 =head2 MPI_Finalize
 
-Call this before your mpi program exits or you may get zombies.
+=for ref
+
+Shut down the MPI system.
+
+Call this before your MPI program exits or you may get zombies.
 
 	# usage:
 	MPI_Finalize();
