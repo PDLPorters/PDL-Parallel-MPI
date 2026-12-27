@@ -1,9 +1,11 @@
 use strict;
 use warnings;
 
-print "1..1\n" if not @ARGV;
 use PDL;
 use PDL::Parallel::MPI;
+use Test::More;
+use Test::PDL;
+
 mpirun(4);
 
 MPI_Init();
@@ -16,12 +18,14 @@ if ($rank == 2) {
 	print "rank = $rank, a=$a\n";
 	print "rank = $rank, b=$b\n";
 }
-my $b=$a->alltoall;
+$b=$a->alltoall;
 if ($rank == 2) {
-	print "rank = $rank, a=$a\n" ;
-	print "rank = $rank, b=$b\n" ;
+	print "after rank = $rank, a=$a\n" ;
+	print "after rank = $rank, b=$b\n" ;
 }
-print "ok 1\n"  if $rank == 2 && sum($b- pdl [0,3,6,9]) == 0;
-print "nok 1\n" if $rank == 2 && sum($b- pdl [0,3,6,9]) != 0;
 
 MPI_Finalize();
+
+exit if $rank != 2;
+is_pdl $b, pdl(0,3,6,9);
+done_testing();

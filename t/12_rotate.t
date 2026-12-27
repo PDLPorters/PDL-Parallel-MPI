@@ -1,27 +1,24 @@
 use strict;
 use warnings;
 
-BEGIN {
-	unless (@ARGV) {
-		print "1..3\n";
-		my $ret = system("mpirun -np 3 $0 yes");
-		print STDERR "mpirun error\n" if $ret;
-		print ($ret == 0 ? "ok 3\n" : "nok 3\n");
-		exit;
-	}
-}
-
 use PDL;
 use PDL::Parallel::MPI;
+use Test::More;
+use Test::PDL;
+
+mpirun(3);
 
 MPI_Init();
 my $rank = MPI_Comm_rank();
 my $a=$rank * ones(2);
-print "rank = $rank".$a,"\n";
+print "rank = $rank ".$a,"\n";
 $a->mpi_rotate();
-print "rank = $rank".$a,"\n";
-if ($rank == 1){ print ($a->at(0) == 0 ? "ok 1\n" : "nok 1\n") }
+print "after 1 rank = $rank ".$a,"\n";
+if ($rank == 1) { is_pdl $a, zeroes(2) }
 $a->mpi_rotate(offset=>-1);
-print "rank = $rank".$a,"\n";
-if ($rank == 1){ print ($a->at(0) == 1 ? "ok 2\n" : "nok 2\n")}
+print "after 2 rank = $rank ".$a,"\n";
+if ($rank == 1) { is_pdl $a, ones(2) }
 MPI_Finalize();
+
+exit if $rank != 1;
+done_testing();

@@ -1,9 +1,11 @@
 use strict;
 use warnings;
 
-print "1..2\n" if not @ARGV;
 use PDL;
 use PDL::Parallel::MPI;
+use Test::More;
+use Test::PDL;
+
 mpirun(4);
 
 MPI_Init();
@@ -15,9 +17,9 @@ my $c=$a->scan(op=>'max');
 print "rank = $rank, b=$b\n" ;
 print "rank = $rank, c=$c\n" ;
 
-print "ok 1\n"  if $rank == 2 && sum($b- pdl [3,6,9,12]) == 0;
-print "nok 1\n"  if $rank == 2 && sum($b- pdl [3,6,9,12]) != 0;
-print "ok 2\n" if $rank == 2 && sum($c- pdl [2,4,6,8]) == 0;
-print "nok 2\n" if $rank == 2 && sum($c- pdl [2,4,6,8]) != 0;
-
 MPI_Finalize();
+
+exit if $rank != 2;
+is_pdl $b, pdl(3,6,9,12);
+is_pdl $c, pdl(2,4,6,8);
+done_testing();
