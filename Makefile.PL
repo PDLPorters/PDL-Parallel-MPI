@@ -69,7 +69,7 @@ print map {
 } <>;
 EOF
   );
-  <<EOF;
+  <<EOF . ::pdldoc_add();
 mpi_const.inc : constants.txt
 \t$const_cmd <\$< >\$@
 EOF

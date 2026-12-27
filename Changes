@@ -9,6 +9,7 @@
 - removed e.g. comm_size, use MPI-idiomatic MPI_Comm_size
 - status2hash changed count to bytes, as that's what was previously returned
 - add in_mpi, document mpirun better
+- generate PDL::Doc data
 
 0.02 2002-05-23
 - first CPAN release
