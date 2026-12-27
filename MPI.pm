@@ -293,7 +293,7 @@ sub PDL::send_nonblocking
 sub PDL::receive_nonblocking
 {
 	my $pdl=shift;
-	my $request = xs_receive_nonblocking($pdl,@_);
+	my $request = MPI_Irecv($pdl,@_);
 	return bless \$request, "PDL::Parallel::MPI::request";
 }
 
@@ -898,7 +898,7 @@ my @funcs = qw(
   MPI_Comm_rank MPI_Wtime MPI_Wtick MPI_Init MPI_Finalize MPI_Initialized
   MPI_Abort MPI_Reduce MPI_Allreduce MPI_Scatter MPI_Gather MPI_Sendrecv
   MPI_Allgather MPI_Test MPI_Alltoall MPI_Scan MPI_Reduce_scatter
-  MPI_Isend
+  MPI_Isend MPI_Irecv
   mpirun in_mpi status2hash
 );
 

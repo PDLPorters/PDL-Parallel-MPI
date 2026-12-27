@@ -348,7 +348,7 @@ MPI_Isend(pdl *p,int dest,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 		RETVAL
 
 MPI_Request *
-xs_receive_nonblocking(pdl *p,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
+MPI_Irecv(pdl *p,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
 		int retval;
 		MPI_Request * request;
