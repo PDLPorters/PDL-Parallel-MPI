@@ -297,7 +297,7 @@ MPI_Allreduce(pdl * source_pdl, pdl * dest_pdl, char * op="+",  MPI_Comm comm=MP
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Allreduce", err_code);
 
 void
-xs_scan(pdl * source_pdl, pdl * dest_pdl, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
+MPI_Scan(pdl * source_pdl, pdl * dest_pdl, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
 	PREINIT:
 		int err_code;
 	CODE:
