@@ -568,8 +568,8 @@ sub alltoall
 	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
 	else { $dest = main::zeroes($source->dims); }
 
-	if ($args{'comm'}) 	{xs_alltoall($source,$dest,$args{'comm'})}
-	else 			{xs_alltoall($source,$dest)}
+	if ($args{'comm'}) 	{MPI_Alltoall($source,$dest,$args{'comm'})}
+	else 			{MPI_Alltoall($source,$dest)}
 	return $dest;
 }
 
@@ -897,7 +897,7 @@ my @funcs = qw(
   MPI_Send MPI_Recv MPI_Barrier MPI_Bcast MPI_Comm_size
   MPI_Comm_rank MPI_Wtime MPI_Wtick MPI_Init MPI_Finalize MPI_Initialized
   MPI_Abort MPI_Reduce MPI_Allreduce MPI_Scatter MPI_Gather MPI_Sendrecv
-  MPI_Allgather MPI_Test
+  MPI_Allgather MPI_Test MPI_Alltoall
   mpirun in_mpi status2hash
 );
 

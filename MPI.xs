@@ -245,7 +245,7 @@ MPI_Allgather(pdl * source_pdl, pdl * dest_pdl,  MPI_Comm comm = MPI_COMM_WORLD)
 		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Allgather", err_code);
 
 void
-xs_alltoall(pdl * source_pdl, pdl * dest_pdl,  MPI_Comm comm = MPI_COMM_WORLD)
+MPI_Alltoall(pdl * source_pdl, pdl * dest_pdl,  MPI_Comm comm = MPI_COMM_WORLD)
 	PREINIT:
 		int err_code;
 		int comm_size;
