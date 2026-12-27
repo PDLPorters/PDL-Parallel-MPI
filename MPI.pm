@@ -286,14 +286,14 @@ should be pre-allocated to have the same size and datatype.
 sub PDL::send_nonblocking
 {
 	my $pdl=shift;
-	my $request = xs_send_nonblocking($$pdl,@_);
+	my $request = xs_send_nonblocking($pdl,@_);
 	return bless \$request, "PDL::Parallel::MPI::request";
 }
 
 sub PDL::receive_nonblocking
 {
 	my $pdl=shift;
-	my $request = xs_receive_nonblocking($$pdl,@_);
+	my $request = xs_receive_nonblocking($pdl,@_);
 	return bless \$request, "PDL::Parallel::MPI::request";
 }
 
@@ -568,8 +568,8 @@ sub alltoall
 	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
 	else { $dest = main::zeroes($source->dims); }
 
-	if ($args{'comm'}) 	{xs_alltoall($$source,$$dest,$args{'comm'})}
-	else 				{xs_alltoall($$source,$$dest)}
+	if ($args{'comm'}) 	{xs_alltoall($source,$dest,$args{'comm'})}
+	else 			{xs_alltoall($source,$dest)}
 	return $dest;
 }
 
@@ -720,8 +720,8 @@ sub scan
 	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
 	else { $dest = main::zeroes($source->dims); }
 
-	if ($args{'comm'}) 	{ xs_scan($$source,$$dest,$op,$args{'comm'});}
-	else				{ xs_scan($$source,$$dest,$op);}
+	if ($args{'comm'}) 	{ xs_scan($source,$dest,$op,$args{'comm'});}
+	else			{ xs_scan($source,$dest,$op);}
 	return $dest;
 }
 
@@ -783,8 +783,8 @@ sub reduce_and_scatter
 	if (MPI_Comm_rank() == 1) {
 		print "source=$source\ndest=$dest\nrecv_count=$recv_count\nop=$op\n";
 	}
-	if ($args{'comm'}) 	{ xs_reduce_scatter($$source,$$dest,$$recv_count,$op,$args{'comm'});}
-	else				{ xs_reduce_scatter($$source,$$dest,$$recv_count,$op);}
+	if ($args{'comm'}) 	{ xs_reduce_scatter($source,$dest,$recv_count,$op,$args{'comm'});}
+	else			{ xs_reduce_scatter($source,$dest,$recv_count,$op);}
 	return $dest;
 }
 
