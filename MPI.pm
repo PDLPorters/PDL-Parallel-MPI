@@ -113,8 +113,7 @@ PDL::Parallel::MPI - move PDL objects around parallel systems with the MPI libra
   if ($rank == 0) {
     MPI_Send($pi,1,0,MPI_COMM_WORLD);
   } else {
-    $message = zeroes(1);
-    $message->receive(0);
+    MPI_Recv($message = zeroes(1),0);
     print "pi is $message\n";
   }
   MPI_Finalize();
@@ -206,7 +205,15 @@ Send an ndarray to another "rank" (process).
 
   MPI_Send($src_pdl,$dest_rank,$tag,$comm); # $tag and $comm are optional
 
-=cut
+=head2 MPI_Recv
+
+=for ref
+
+Receive an ndarray from another "rank" (process).
+
+=for usage
+
+  MPI_Recv($pdl,$source_rank,$tag,$comm); # $tag and $comm are optional
 
 =head2 mpirun
 
@@ -320,28 +327,6 @@ sub PDL::move
 	MPI_Send($pdl,$dest,42) 	if $rank == $source;
 	MPI_Recv($pdl,$source,42) 	if $rank == $dest;
 }
-
-=head2 receive
-
-=for ref
-
-You can use send and receive to move ndarrays around by yourself, although
-I really recommend using C<move> instead.
-
-=for usage
-
-	$pdl->receive($source,$tag,$comm);  # ditto
-
-=cut
-
-sub PDL::receive
-{
-	my ($pdl,$source) = @_;
-	my $tag = $_[2] || 0;
-	MPI_Recv($pdl,$source,$tag,$_[3]) if $_[3];
-	MPI_Recv($pdl,$source,$tag)  if not  $_[3];
-}
-
 
 =head2 send_nonblocking / receive_nonblocking
 

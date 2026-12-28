@@ -163,7 +163,7 @@ MPI_Recv(pdl *p,int source,int tag=0,MPI_Comm comm=MPI_COMM_WORLD)
 		retval =
 		MPI_Recv(p->data,p->nvals, pdl_mpi_typemap(p->datatype),
 				source,tag,comm,&status);
-		MPIpm_errhandler("&PDL::Parallel::MPI::receive",retval);
+		MPIpm_errhandler("&PDL::Parallel::MPI::MPI_Recv",retval);
 		int bytes = 0;
 		MPI_Get_count(&status, MPI_BYTE, &bytes);
 		XPUSHs(sv_2mortal(newSViv(bytes)));
