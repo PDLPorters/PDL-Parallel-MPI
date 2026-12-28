@@ -737,7 +737,7 @@ sub reduce_and_scatter {
   # XXX : add documentation about what ops are possible.
   my %args=@_;
   my $source = ref $args{'source'} ? $args{'source'} : croak;
-  my $comm_size = $args{'comm'} ? MPI_Comm_size($args{'comm'}) : MPI_Comm_size();
+  my $comm_size = MPI_Comm_size($args{'comm'} ? $args{'comm'} : ());
   my $recv_count = (ref $args{'recv_count'} eq 'PDL') ? $args{'recv_count'} :
     ones($comm_size) * $source->nelem / $comm_size;
   $recv_count = long($recv_count);
