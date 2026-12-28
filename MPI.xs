@@ -467,3 +467,11 @@ MPI_Sendrecv(pdl * send_pdl, int dest, int sendtag, pdl * recv_pdl, int source, 
 		XPUSHs(sv_2mortal(newSViv(status.MPI_SOURCE)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_TAG)));
 		XPUSHs(sv_2mortal(newSViv(status.MPI_ERROR)));
+
+MODULE = PDL::Parallel::MPI		PACKAGE = MPI_RequestPtr
+PROTOTYPES: DISABLE
+
+void
+DESTROY(MPI_Request *req)
+  CODE:
+    free(req);

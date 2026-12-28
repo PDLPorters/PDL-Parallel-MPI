@@ -299,43 +299,29 @@ should be pre-allocated to have the same size and datatype.
 	$request = $pdl->send_nonblocking($dest_proc,$tag,$comm);
 	$request = $pdl->receive_nonblocking($dest_proc,$tag,$comm);
 	...
-	@status_list = $request->wait();  # blocks until the communication is completed.
-		or
-	($ret, @status_list) = $request->test();  # returns true if the communication is completed.
-	# $request is deallocated after a wait or test returns true.
+	@status_list = MPI_Wait$request); # block till communication complete
+	#	or
+	($ret, @status_list) = MPI_Test($request); # true if communication complete
+	# $request is deallocated after it becomes undefined
 
 =for example
 
 	$r_send 	= $source->send_nonblocking(($rank+1) 	% $population);
 	$r_receive  = $dest->receive_nonblocking(($rank-1)  % $population);
-	@status_list = $r_receive->wait();
-	@status_list = $r_send->wait();
+	@status_list = MPI_Wait($r_receive);
+	@status_list = MPI_Wait($r_send);
 
 =cut
 sub PDL::send_nonblocking
 {
-	my $pdl=shift;
-	my $request = MPI_Isend($pdl,@_);
-	return bless \$request, "PDL::Parallel::MPI::request";
+  my $pdl=shift;
+  MPI_Isend($pdl,@_);
 }
 
 sub PDL::receive_nonblocking
 {
-	my $pdl=shift;
-	my $request = MPI_Irecv($pdl,@_);
-	return bless \$request, "PDL::Parallel::MPI::request";
-}
-
-sub PDL::Parallel::MPI::request::wait
-{
-	my $self=shift;
-	MPI_Wait($$self);
-}
-
-sub PDL::Parallel::MPI::request::test
-{
-	my $self=shift;
-	return MPI_Test($$self);
+  my $pdl=shift;
+  MPI_Irecv($pdl,@_);
 }
 
 =head2 scatter

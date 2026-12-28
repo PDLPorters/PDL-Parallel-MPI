@@ -16,7 +16,7 @@ my $r;
 $r 	= $a->send_nonblocking(0) if $rank == 1;
 $r 	= $a->receive_nonblocking(1) if $rank == 0;
 print "waiting on communications (rank = $rank)\n";
-$r->wait;
+MPI_Wait($r);
 print "after rank = $rank ".$a,"\n";
 MPI_Finalize();
 

@@ -16,9 +16,9 @@ print "rank = $rank $a $b\n";
 my $r_send 	= $a->send_nonblocking(($rank+1) % 4);
 my $r_receive  = $b->receive_nonblocking(($rank-1) % 4);
 print "waiting on send ($rank)\n";
-$r_send->wait;
+MPI_Wait($r_send);
 print "waiting on receive ($rank)\n";
-$r_receive->wait;
+MPI_Wait($r_receive);
 print "after rank = $rank $a $b\n";
 MPI_Finalize();
 
