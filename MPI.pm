@@ -306,7 +306,6 @@ should be pre-allocated to have the same size and datatype.
 
 =for example
 
-	# this example is similar to how mpi_rotate is implemented.
 	$r_send 	= $source->send_nonblocking(($rank+1) 	% $population);
 	$r_receive  = $dest->receive_nonblocking(($rank-1)  % $population);
 	@status_list = $r_receive->wait();
@@ -337,50 +336,6 @@ sub PDL::Parallel::MPI::request::test
 {
 	my $self=shift;
 	return MPI_Test($$self);
-}
-
-=head2 mpi_rotate
-
-=for ref
-
-C<mpi_rotate> is a PDL method which should be executed at the same time
-on all processors.  For each process, it moves the entire ndarray to the next
-process.  This movement is (inefficently) done in place by default, or you can
-specify a destination.
-
-=for usage
-
-	$pdl->mpi_rotate(
-		dest => $dest_pdl,	# optional
-		offset => $offset,	# optional, defaults to +1
-	);
-
-=for example
-
-=cut
-
-sub PDL::mpi_rotate # the method 'rotate' was taken
-{
-	my ($pdl,$source,$dest,$rank,$population,$r_send,$r_receive,%args,$offset);
-
-	$pdl=shift;
-	%args = @_;
-	$offset = $args{'offset'} || 1;
-
-	if (ref $args{'dest'} eq 'PDL') {
-		$source = $pdl;
-		$dest   = $args{'dest'};
-	} else {
-		$source = $pdl->copy();
-		$dest   = $pdl;
-	}
-	$rank       = MPI_Comm_rank();
-	$population = MPI_Comm_size();
-	$r_send 	= $source->send_nonblocking(($rank+$offset)	 % $population);
-	$r_receive  = $dest->receive_nonblocking(($rank-$offset) % $population);
-
-	$r_receive->wait();
-	$r_send->wait();
 }
 
 =head2 scatter

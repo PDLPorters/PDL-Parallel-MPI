@@ -19,8 +19,6 @@ t/08_broadcast.t
 t/09_scatter_test.t
 t/10_nonblocking.t
 t/11_race_nonblock.t
-t/12_rotate.t
-t/13_rotate_nomem.t
 t/14_gather_test.t
 t/15_allgather.t
 t/16_alltoall.t
