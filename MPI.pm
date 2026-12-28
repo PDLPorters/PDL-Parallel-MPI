@@ -212,10 +212,27 @@ Receive an ndarray from another "rank" (process).
 
 The ndarray should be the allocated to be same size and datatype
 on both machines (this is not checked).
+Returns a list that can be turned into a hash with
+L</status2hash>.
 
 =for usage
 
-  MPI_Recv($pdl,$source_rank,$tag,$comm); # $tag and $comm are optional
+  @status_list = MPI_Recv($pdl,$source_rank,$tag,$comm); # $tag and $comm are optional
+
+=head2 MPI_Sendrecv
+
+=for ref
+
+Send I<and simultaneously> receive two ndarrays between two "ranks" (processes).
+
+The ndarrays should be the allocated to be same size and datatype
+on both machines (this is not checked).
+Returns a list that can be turned into a hash with
+L</status2hash>.
+
+=for usage
+
+  @status_list = MPI_Sendrecv($send_pdl,$dest_rank,$send_tag,$recv_pdl,$source_rank,$recv_tag,$comm); # $comm optional
 
 =head2 MPI_Isend
 
