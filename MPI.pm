@@ -134,8 +134,8 @@ Initialise the MPI system.
 
 Call this before you pass around any ndarrays or make any MPI calls.
 
-	# usage:
-	MPI_Init();
+        # usage:
+        MPI_Init();
 
 =head2 MPI_Finalize
 
@@ -145,8 +145,8 @@ Shut down the MPI system.
 
 Call this before your MPI program exits or you may get zombies.
 
-	# usage:
-	MPI_Finalize();
+        # usage:
+        MPI_Finalize();
 
 =head2 MPI_Comm_rank
 
@@ -191,8 +191,8 @@ be pre-allocated to be the same size and datatype on all processes.
 
 =for example
 
-	# example
-	$a=$rank * ones(4);
+        # example
+        $a=$rank * ones(4);
         MPI_Bcast($a, 3); # treat rank 3 as "root"
 
 =head2 MPI_Send
@@ -278,7 +278,7 @@ should be pre-allocated to have the same size and datatype.
 
 =for example
 
-  $r_send     = MPI_Isend($source, ($rank+1) 	% $population);
+  $r_send     = MPI_Isend($source, ($rank+1)	% $population);
   $r_receive  = MPI_Irecv($dest, ($rank-1)  % $population);
   @status_list = MPI_Wait($r_receive); # block till communication complete
   @status_list = MPI_Wait($r_send);
@@ -375,17 +375,17 @@ The fields are C<bytes>, C<source>, C<tag>, and C<error>.
 
 =for usage
 
-	print ${status2hash(@status_list)}{bytes};
+  print ${status2hash(@status_list)}{bytes};
 
 =cut
 
 sub status2hash {
-	return {
-		bytes => $_[0],
-		source => $_[1],
-		tag => $_[2],
-		error => $_[3],
-	}
+  +{
+    bytes => $_[0],
+    source => $_[1],
+    tag => $_[2],
+    error => $_[3],
+  }
 }
 
 =head1 PDL SPECIFIC MPI CALLS
@@ -408,44 +408,40 @@ or simply specify the dimensions of the destionation ndarray.
 
 =for usage
 
-	# usage (all arguments are optional, but see above).
-	# may be used as a PDL method, which simply sets the
-	# source argument.
-
-	$dest_pdl = scatter(
-		source => $src_pdl,
-		dest   => $dest_pdl,
-		dims   => $array_ref,
-		root   => $root_proc,      # root defaults to 0.
-		comm   => $comm,           # defaults to MPI_COMM_WORLD
-	);
+  # usage (all arguments are optional, but see above).
+  # may be used as a PDL method, which simply sets the
+  # source argument.
+  $dest_pdl = scatter(
+    source => $src_pdl,
+    dest   => $dest_pdl,
+    dims   => $array_ref,
+    root   => $root_proc,      # root defaults to 0.
+    comm   => $comm,           # defaults to MPI_COMM_WORLD
+  );
 
 =for example
 
-	# with 4 processes
-	$a = sequence(4,4);
-	$b = $a->scatter;
+  # with 4 processes
+  $a = sequence(4,4);
+  $b = $a->scatter;
 
 =cut
 
-sub scatter
-{
-	my ($source, $root_proc, $dest,	@dims);
-	my %args = @_;
-	$root_proc = $args{'root'} || 0;
-	$source = (ref $args{'source'} eq 'PDL' ? $args{'source'} : \0);
-
-	if (ref $args{'dest'} eq 'PDL') {$dest=$args{'dest'};}
-	else
-	{
-		@dims =	$args{'dims'} ? (@{$args{'dims'}},0) : $source->dims;
-		pop @dims;
-		$dest=zeroes(@dims);
-	}
-
-	if ($args{'comm'}) 	{MPI_Scatter($source,$dest,$root_proc,$args{'comm'})}
-	else 			{MPI_Scatter($source,$dest,$root_proc)}
-	return $dest;
+sub scatter {
+  my ($source, $root_proc, $dest,	@dims);
+  my %args = @_;
+  $root_proc = $args{'root'} || 0;
+  $source = (ref $args{'source'} eq 'PDL' ? $args{'source'} : \0);
+  if (ref $args{'dest'} eq 'PDL') {$dest=$args{'dest'};}
+  else
+  {
+    @dims = $args{'dims'} ? (@{$args{'dims'}},0) : $source->dims;
+    pop @dims;
+    $dest=zeroes(@dims);
+  }
+  if ($args{'comm'}) 	{MPI_Scatter($source,$dest,$root_proc,$args{'comm'})}
+  else 			{MPI_Scatter($source,$dest,$root_proc)}
+  return $dest;
 }
 
 =head2 gather
@@ -468,43 +464,39 @@ completion.
 
 =for usage
 
-	gather(
-		source => $src_pdl,
-		dest   => $dest_pdl,  # only used at root, extrapolated from source if not specified.
-		root   => $root_proc,    # defaults to 0
-		comm   => $comm,         # defaults to MPI_COMM_WORLD
-	);
+  gather(
+    source => $src_pdl,
+    dest   => $dest_pdl,  # only used at root, extrapolated from source if not specified.
+    root   => $root_proc,    # defaults to 0
+    comm   => $comm,         # defaults to MPI_COMM_WORLD
+  );
 
 =for example
 
-	# example.  assume nprocs == 4.
-	$a = ones(4);
-	$b = $a->gather;
-	# $b->dims now is (4,4) on proc 0.
+  # example.  assume nprocs == 4.
+  $a = ones(4);
+  $b = $a->gather;
+  # $b->dims now is (4,4) on proc 0.
 
 =cut
 
-sub gather
-{
-	my ($source, $root_proc, $dest,	$rank);
-	my %args = @_;
-	$rank = MPI_Comm_rank();
-	$root_proc = $args{'root'} || 0;
-	$source = $args{'source'};
-
-	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
-	else {
-		if ($rank == $root_proc)
-		{
-			$dest = zeroes($source->dims,MPI_Comm_size());
-		} else {
-			$dest = \0;
-		}
-	}
-
-	if ($args{'comm'}) {MPI_Gather($source,$dest,$root_proc,$args{'comm'})}
-	else               {MPI_Gather($source,$dest,$root_proc)}
-	return $dest;
+sub gather {
+  my ($source, $root_proc, $dest,	$rank);
+  my %args = @_;
+  $rank = MPI_Comm_rank();
+  $root_proc = $args{'root'} || 0;
+  $source = $args{'source'};
+  if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
+  else {
+    if ($rank == $root_proc) {
+            $dest = zeroes($source->dims,MPI_Comm_size());
+    } else {
+            $dest = \0;
+    }
+  }
+  if ($args{'comm'}) {MPI_Gather($source,$dest,$root_proc,$args{'comm'})}
+  else               {MPI_Gather($source,$dest,$root_proc)}
+  return $dest;
 }
 
 =head2 allgather
@@ -524,18 +516,15 @@ on all processors rather than just the root.
 
 =cut
 
-sub allgather
-{
-	my ($source, $dest);
-	my %args = @_;
-	$source = (ref $args{'source'} eq 'PDL') ? $args{'source'} : croak;
-
-	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
-	else { $dest = zeroes($source->dims,MPI_Comm_size()); }
-
-	if ($args{'comm'}) 	{MPI_Allgather($source,$dest,$args{'comm'})}
-	else 			{MPI_Allgather($source,$dest)}
-	return $dest;
+sub allgather {
+  my ($source, $dest);
+  my %args = @_;
+  $source = (ref $args{'source'} eq 'PDL') ? $args{'source'} : croak;
+  if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
+  else { $dest = zeroes($source->dims,MPI_Comm_size()); }
+  if ($args{'comm'}) 	{MPI_Allgather($source,$dest,$args{'comm'})}
+  else 			{MPI_Allgather($source,$dest)}
+  return $dest;
 }
 
 =head2 alltoall
@@ -552,33 +541,30 @@ sub allgather
 
 =for usage
 
-	# calling as PDL method simply sets the source argument.
-	$dest_pdl = alltoall(
-		source => $src_pdl,
-		dest   => $dest_pdl,  # created for you if not passed.
-		comm   => $comm,         # defaults to MPI_COMM_WORLD.
-	);
+  # calling as PDL method simply sets the source argument.
+  $dest_pdl = alltoall(
+    source => $src_pdl,
+    dest   => $dest_pdl,  # created for you if not passed.
+    comm   => $comm,         # defaults to MPI_COMM_WORLD.
+  );
 
 =for example
 
-	# example: assume comm_size is 4.
-	$a = $rank * sequence(4);
-	$b = $a->alltoall;
+  # example: assume comm_size is 4.
+  $a = $rank * sequence(4);
+  $b = $a->alltoall;
 
 =cut
 
-sub alltoall
-{
-	my ($source, $dest);
-	my %args = @_;
-	$source = (ref $args{'source'} eq 'PDL') ? $args{'source'} : croak;
-
-	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
-	else { $dest = zeroes($source->dims); }
-
-	if ($args{'comm'}) 	{MPI_Alltoall($source,$dest,$args{'comm'})}
-	else 			{MPI_Alltoall($source,$dest)}
-	return $dest;
+sub alltoall {
+  my ($source, $dest);
+  my %args = @_;
+  $source = (ref $args{'source'} eq 'PDL') ? $args{'source'} : croak;
+  if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
+  else { $dest = zeroes($source->dims); }
+  if ($args{'comm'}) 	{MPI_Alltoall($source,$dest,$args{'comm'})}
+  else 			{MPI_Alltoall($source,$dest)}
+  return $dest;
 }
 
 =head2 reduce
@@ -597,44 +583,39 @@ C<+ * max min & | ^ and or xor>.
 
 =for usage
 
-	# usage  (also as PDL method; source is set)
-	$dest_pdl = reduce(
-		source => $src_pdl,
-		dest   => $dest_pdl,  # signifigant only at root & created for you if not specified
-		root   => $root,         # defaults to 0
-		op     => $op,           # defaults to '+'
-		comm   => $comm,         # defaults to MPI_COMM_WORLD
-	);
+  # usage  (also as PDL method; source is set)
+  $dest_pdl = reduce(
+    source => $src_pdl,
+    dest   => $dest_pdl,  # signifigant only at root & created for you if not specified
+    root   => $root,         # defaults to 0
+    op     => $op,           # defaults to '+'
+    comm   => $comm,         # defaults to MPI_COMM_WORLD
+  );
 
 =for example
 
-	# example
-	$a=$rank * (sequence(4)+1);
-	$b=$a->reduce;
+  # example
+  $a=$rank * (sequence(4)+1);
+  $b=$a->reduce;
 
 =cut
 
-sub reduce
-{
-	# XXX : add documentation about what ops are possible.
-	my ($op,%args,$source,$dest,$comm,$root);
-	%args=@_;
-
-	$op = $args{'op'} || '+';
-	$root = $args{'root'} || 0;
-
-	$source = ref $args{'source'} ? $args{'source'} : croak;
-
-	if (MPI_Comm_rank() == $root) {
-		if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
-		else { $dest = zeroes($source->dims); }
-	} else {
-		$dest = \0;
-	}
-
-	if ($args{'comm'}) 	{ MPI_Reduce($source,$dest,$op,$root,$args{'comm'});}
-	else			{ MPI_Reduce($source,$dest,$op,$root);}
-	return $dest;
+sub reduce {
+  # XXX : add documentation about what ops are possible.
+  my ($op,%args,$source,$dest,$comm,$root);
+  %args=@_;
+  $op = $args{'op'} || '+';
+  $root = $args{'root'} || 0;
+  $source = ref $args{'source'} ? $args{'source'} : croak;
+  if (MPI_Comm_rank() == $root) {
+    if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
+    else { $dest = zeroes($source->dims); }
+  } else {
+    $dest = \0;
+  }
+  if ($args{'comm'}) 	{ MPI_Reduce($source,$dest,$op,$root,$args{'comm'});}
+  else			{ MPI_Reduce($source,$dest,$op,$root);}
+  return $dest;
 }
 
 =head2 allreduce
@@ -645,39 +626,34 @@ Just like reduce except that the result is put on all the processes.
 
 =for usage
 
-	# usage  (also as PDL method; source is set)
-	$dest_pdl = allreduce(
-		source => $src_pdl,
-		dest   => $dest_pdl,  # created for you if not specified
-		root   => $root,         # defaults to 0
-		op     => $op,           # defaults to '+'
-		comm   => $comm,         # defaults to MPI_COMM_WORLD
-	);
+  # usage  (also as PDL method; source is set)
+  $dest_pdl = allreduce(
+    source => $src_pdl,
+    dest   => $dest_pdl,  # created for you if not specified
+    root   => $root,         # defaults to 0
+    op     => $op,           # defaults to '+'
+    comm   => $comm,         # defaults to MPI_COMM_WORLD
+  );
 
 =for example
 
-	# example
-	$a=$rank * (sequence(4)+1);
-	$b=$a->allreduce;
+  # example
+  $a=$rank * (sequence(4)+1);
+  $b=$a->allreduce;
 
 =cut
 
-sub allreduce
-{
-	# XXX : add documentation about what ops are possible.
-	my ($op,%args,$source,$dest,$comm,$root);
-	%args=@_;
-
-	$op = $args{'op'} || '+';
-
-	$source = ref $args{'source'} ? $args{'source'} : croak;
-
-	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
-	else { $dest = zeroes($source->dims); }
-
-	if ($args{'comm'}) 	{ MPI_Allreduce($source,$dest,$op,$args{'comm'});}
-	else			{ MPI_Allreduce($source,$dest,$op);}
-	return $dest;
+sub allreduce {
+  # XXX : add documentation about what ops are possible.
+  my ($op,%args,$source,$dest,$comm,$root);
+  %args=@_;
+  $op = $args{'op'} || '+';
+  $source = ref $args{'source'} ? $args{'source'} : croak;
+  if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
+  else { $dest = zeroes($source->dims); }
+  if ($args{'comm'}) 	{ MPI_Allreduce($source,$dest,$op,$args{'comm'});}
+  else			{ MPI_Allreduce($source,$dest,$op);}
+  return $dest;
 }
 
 =head2 scan
@@ -696,35 +672,34 @@ C<+ * max min & | ^ and or xor>.
 
 =for usage
 
-	# usage  (also as PDL method; source is set)
-	$dest_pdl = scan(
-		source => $src_pdl,
-		dest   => $dest_pdl,  # created for you if not specified
-		root   => $root,         # defaults to 0
-		op     => $op,           # defaults to '+'
-		comm   => $comm,         # defaults to MPI_COMM_WORLD
-	);
+  # usage  (also as PDL method; source is set)
+  $dest_pdl = scan(
+    source => $src_pdl,
+    dest   => $dest_pdl,  # created for you if not specified
+    root   => $root,         # defaults to 0
+    op     => $op,           # defaults to '+'
+    comm   => $comm,         # defaults to MPI_COMM_WORLD
+  );
 
 =for example
 
-	# example
-	$a=$rank * (sequence(4)+1);
-	$b=$a->scan;
+  # example
+  $a=$rank * (sequence(4)+1);
+  $b=$a->scan;
 
 =cut
 
-sub scan
-{
-	# XXX : add documentation about what ops are possible.
-	my ($op,%args,$source,$dest,$comm,$root);
-	%args=@_;
-	$op = $args{'op'} || '+';
-	$source = ref $args{'source'} ? $args{'source'} : croak;
-	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
-	else { $dest = zeroes($source->dims); }
-	if ($args{'comm'}) 	{ MPI_Scan($source,$dest,$op,$args{'comm'});}
-	else			{ MPI_Scan($source,$dest,$op);}
-	return $dest;
+sub scan {
+  # XXX : add documentation about what ops are possible.
+  my ($op,%args,$source,$dest,$comm,$root);
+  %args=@_;
+  $op = $args{'op'} || '+';
+  $source = ref $args{'source'} ? $args{'source'} : croak;
+  if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
+  else { $dest = zeroes($source->dims); }
+  if ($args{'comm'}) 	{ MPI_Scan($source,$dest,$op,$args{'comm'});}
+  else			{ MPI_Scan($source,$dest,$op);}
+  $dest;
 }
 
 =head2 reduce_and_scatter
@@ -739,96 +714,80 @@ distribution (if you want; defaults to uniform).
 
 =for usage
 
-	# usage  (also as PDL method; source is set)
-	$dest_pdl = reduce_and_scatter(
-		source => $src_pdl,
-		dest   => $dest_pdl,             # created for you if not specified.
-		recv_count => $recv_count_pdl    # 1D int ndarray.  put $r[$i] elements on proc $i.
-		op     => $op,                      # defaults to '+'
-		comm   => $comm,                    # defaults to MPI_COMM_WORLD
-	);
+  # usage  (also as PDL method; source is set)
+  $dest_pdl = reduce_and_scatter(
+    source => $src_pdl,
+    dest   => $dest_pdl,             # created for you if not specified.
+    recv_count => $recv_count_pdl    # 1D int ndarray.  put $r[$i] elements on proc $i.
+    op     => $op,                      # defaults to '+'
+    comm   => $comm,                    # defaults to MPI_COMM_WORLD
+  );
 
 =for example
 
-	# example, taken from t/20_reduce_and_scatter.t
-	mpirun(4); MPI_Init(); $rank = MPI_Comm_rank();
-	$a=$rank * (sequence(4)+1);
-	$b=$a->reduce_and_scatter;
-	print "rank = $rank, b=$b\n" ;
+  # example, taken from t/20_reduce_and_scatter.t
+  mpirun(4); MPI_Init(); $rank = MPI_Comm_rank();
+  $a=$rank * (sequence(4)+1);
+  $b=$a->reduce_and_scatter;
+  print "rank = $rank, b=$b\n" ;
 
 =cut
 
-sub reduce_and_scatter
-{
-	# XXX : add documentation about what ops are possible.
-	my ($op,%args,$source,$dest,$comm_size,$recv_count);
-	%args=@_;
-	$op = $args{'op'} || '+';
-	$source = ref $args{'source'} ? $args{'source'} : croak;
-	$comm_size = $args{'comm'} ? MPI_Comm_size($args{'comm'}) : MPI_Comm_size();
-	$recv_count = (ref $args{'recv_count'} eq 'PDL') ? $args{'recv_count'} :
-		ones($comm_size) * $source->nelem / $comm_size;
-	$recv_count = long($recv_count);
-	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
-	else
-	{
-		$dest=
-			zeroes(
-				$recv_count->at(MPI_Comm_rank())
-			);
-	}
-	if ($args{'comm'}) 	{ MPI_Reduce_scatter($source,$dest,$recv_count,$op,$args{'comm'});}
-	else			{ MPI_Reduce_scatter($source,$dest,$recv_count,$op);}
-	return $dest;
+sub reduce_and_scatter {
+  # XXX : add documentation about what ops are possible.
+  my ($op,%args,$source,$dest,$comm_size,$recv_count);
+  %args=@_;
+  $op = $args{'op'} || '+';
+  $source = ref $args{'source'} ? $args{'source'} : croak;
+  $comm_size = $args{'comm'} ? MPI_Comm_size($args{'comm'}) : MPI_Comm_size();
+  $recv_count = (ref $args{'recv_count'} eq 'PDL') ? $args{'recv_count'} :
+    ones($comm_size) * $source->nelem / $comm_size;
+  $recv_count = long($recv_count);
+  $dest = ref($args{'dest'}) eq 'PDL' ? $args{'dest'} :
+    zeroes($recv_count->at(MPI_Comm_rank()));
+  if ($args{'comm'}) 	{ MPI_Reduce_scatter($source,$dest,$recv_count,$op,$args{'comm'});}
+  else			{ MPI_Reduce_scatter($source,$dest,$recv_count,$op);}
+  return $dest;
 }
 
-sub PDL::reduce_and_scatter
-{
-	my $pdl=shift;
-	reduce_and_scatter(source=>$pdl,@_);
+sub PDL::reduce_and_scatter {
+  my $pdl=shift;
+  reduce_and_scatter(source=>$pdl,@_);
 }
 
-sub PDL::scan
-{
-	my $pdl=shift;
-	scan(source=>$pdl,@_);
+sub PDL::scan {
+  my $pdl=shift;
+  scan(source=>$pdl,@_);
 }
 
-sub PDL::allreduce
-{
-	my $pdl=shift;
-	allreduce(source=>$pdl,@_);
+sub PDL::allreduce {
+  my $pdl=shift;
+  allreduce(source=>$pdl,@_);
 }
 
-sub PDL::reduce
-{
-	my $pdl=shift;
-	reduce(source=>$pdl,@_);
+sub PDL::reduce {
+  my $pdl=shift;
+  reduce(source=>$pdl,@_);
 }
 
-sub PDL::alltoall
-{
-	my $pdl=shift;
-	alltoall(source=>$pdl, @_);
+sub PDL::alltoall {
+  my $pdl=shift;
+  alltoall(source=>$pdl, @_);
 }
 
-sub PDL::allgather
-{
-	my $pdl=shift;
-	allgather(source=>$pdl, @_);
+sub PDL::allgather {
+  my $pdl=shift;
+  allgather(source=>$pdl, @_);
 }
 
-
-sub PDL::scatter
-{
-	my $pdl=shift;
-	scatter(source => $pdl, @_);
+sub PDL::scatter {
+  my $pdl=shift;
+  scatter(source => $pdl, @_);
 }
 
-sub PDL::gather
-{
-	my $pdl=shift;
-	gather(source => $pdl, @_);
+sub PDL::gather {
+  my $pdl=shift;
+  gather(source => $pdl, @_);
 }
 
 1;
