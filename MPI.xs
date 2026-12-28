@@ -201,7 +201,7 @@ CODE:
   MPIpm_errhandler(aTHX_ "&PDL::Parallel::MPI::MPI_Scatter",
     MPI_Scatter(
       source_data, dest_pdl->nvals, sendtype,
-      dest_pdl->data,   dest_pdl->nvals, pdl_mpi_typemap(aTHX_ dest_pdl->datatype),
+      dest_pdl->data, dest_pdl->nvals, pdl_mpi_typemap(aTHX_ dest_pdl->datatype),
       root, comm));
 
 void
@@ -231,18 +231,18 @@ CODE:
       root, comm));
 
 void
-MPI_Allgather(pdl * source_pdl, pdl * dest_pdl,  MPI_Comm comm = MPI_COMM_WORLD)
+MPI_Allgather(pdl * source_pdl, pdl * dest_pdl, MPI_Comm comm = MPI_COMM_WORLD)
 CODE:
   PDL->barf_if_error(PDL->make_physical(source_pdl));
   PDL->barf_if_error(PDL->make_physical(dest_pdl));
   MPIpm_errhandler(aTHX_ "&PDL::Parallel::MPI::MPI_Allgather",
     MPI_Allgather(
       source_pdl->data, source_pdl->nvals, pdl_mpi_typemap(aTHX_ source_pdl->datatype),
-      dest_pdl->data,   source_pdl->nvals, pdl_mpi_typemap(aTHX_ dest_pdl->datatype),
+      dest_pdl->data, source_pdl->nvals, pdl_mpi_typemap(aTHX_ dest_pdl->datatype),
       comm));
 
 void
-MPI_Alltoall(pdl * source_pdl, pdl * dest_pdl,  MPI_Comm comm = MPI_COMM_WORLD)
+MPI_Alltoall(pdl * source_pdl, pdl * dest_pdl, MPI_Comm comm = MPI_COMM_WORLD)
 PREINIT:
   int comm_size, send_count, recv_count;
 CODE:
@@ -253,11 +253,11 @@ CODE:
   recv_count = ((double) dest_pdl->nvals) / comm_size;
   MPIpm_errhandler(aTHX_ "&PDL::Parallel::MPI::MPI_Alltoall", MPI_Alltoall(
     source_pdl->data, send_count, pdl_mpi_typemap(aTHX_ source_pdl->datatype),
-    dest_pdl->data,   recv_count, pdl_mpi_typemap(aTHX_ dest_pdl->datatype),
+    dest_pdl->data, recv_count, pdl_mpi_typemap(aTHX_ dest_pdl->datatype),
     comm));
 
 void
-MPI_Reduce(pdl * source_pdl, SV * dest_sv, char * op="+", int root=0,  MPI_Comm comm=MPI_COMM_WORLD)
+MPI_Reduce(pdl * source_pdl, SV * dest_sv, char * op="+", int root=0, MPI_Comm comm=MPI_COMM_WORLD)
 PREINIT:
   pdl * dest_pdl;
   int rank;
@@ -280,7 +280,7 @@ CODE:
       root, comm));
 
 void
-MPI_Allreduce(pdl * source_pdl, pdl * dest_pdl, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
+MPI_Allreduce(pdl * source_pdl, pdl * dest_pdl, char * op="+", MPI_Comm comm=MPI_COMM_WORLD)
 CODE:
   PDL->barf_if_error(PDL->make_physical(source_pdl));
   PDL->barf_if_error(PDL->make_physical(dest_pdl));
@@ -294,7 +294,7 @@ CODE:
       comm));
 
 void
-MPI_Scan(pdl * source_pdl, pdl * dest_pdl, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
+MPI_Scan(pdl * source_pdl, pdl * dest_pdl, char * op="+", MPI_Comm comm=MPI_COMM_WORLD)
 CODE:
   PDL->barf_if_error(PDL->make_physical(source_pdl));
   PDL->barf_if_error(PDL->make_physical(dest_pdl));
@@ -308,20 +308,33 @@ CODE:
       comm));
 
 void
-MPI_Reduce_scatter(pdl * source_pdl, pdl * dest_pdl, pdl * recv_count_pdl, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
+MPI_Reduce_scatter(pdl *source_pdl, pdl *dest_pdl, pdl *recv_count_pdl=NULL, char *op="+", MPI_Comm comm=MPI_COMM_WORLD)
 PREINIT:
   int *recvcounts = NULL, comm_size = 0;
 CODE:
-  if (recv_count_pdl->datatype != PDL_L)
-    croak("recv_count must be of type PDL_L");
   PDL->barf_if_error(PDL->make_physical(source_pdl));
   PDL->barf_if_error(PDL->make_physical(dest_pdl));
-  PDL->barf_if_error(PDL->make_physical(recv_count_pdl));
-  MPIpm_errhandler(aTHX_ "MPI_Comm_size",  MPI_Comm_size(comm,&comm_size));
-  if (recv_count_pdl->nvals < comm_size)
-    croak("recv_count needed at least %d elements but has %td",
-      comm_size, recv_count_pdl->nvals);
-  recvcounts = (PDL_Long *)recv_count_pdl->data; /* let compiler check */
+  MPIpm_errhandler(aTHX_ "MPI_Comm_size", MPI_Comm_size(comm,&comm_size));
+  if (recv_count_pdl) {
+    PDL->barf_if_error(PDL->make_physical(recv_count_pdl));
+    if (recv_count_pdl->nvals != 0) {
+      if (recv_count_pdl->nvals < comm_size)
+        croak("recv_count needed at least %d elements but has %td",
+          comm_size, recv_count_pdl->nvals);
+      if (recv_count_pdl->datatype != PDL_L)
+        croak("recv_count must be of type PDL_L");
+      recvcounts = (PDL_Long *)recv_count_pdl->data; /* let compiler check */
+    }
+  }
+  if (!recvcounts) {
+    SV *counts_sv = sv_2mortal(newSV(comm_size * sizeof(int)));
+    recvcounts = (int *)SvPVX(counts_sv);
+    PDL_Indx base = source_pdl->nvals / comm_size;
+    PDL_Indx rem  = source_pdl->nvals % comm_size;
+    int i;
+    for (i = 0; i < comm_size; i++)
+      recvcounts[i] = base + (i < rem ? 1 : 0);
+  }
   MPIpm_errhandler(aTHX_ "PDL::Parallel::MPI_Reduce_scatter",
     MPI_Reduce_scatter(
       source_pdl->data,
@@ -334,7 +347,7 @@ CODE:
 int
 MPI_Comm_size(MPI_Comm comm=MPI_COMM_WORLD)
 CODE:
-  MPIpm_errhandler(aTHX_ "MPI_Comm_size",  MPI_Comm_size(comm,&RETVAL));
+  MPIpm_errhandler(aTHX_ "MPI_Comm_size", MPI_Comm_size(comm,&RETVAL));
 OUTPUT:
   RETVAL
 
@@ -422,7 +435,7 @@ MPI_Wtick()
 int
 MPI_Initialized()
 CODE:
-  MPIpm_errhandler(aTHX_ "MPI_Initialized",  MPI_Initialized(&RETVAL));
+  MPIpm_errhandler(aTHX_ "MPI_Initialized", MPI_Initialized(&RETVAL));
 OUTPUT:
   RETVAL
 
