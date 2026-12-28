@@ -217,6 +217,83 @@ on both machines (this is not checked).
 
   MPI_Recv($pdl,$source_rank,$tag,$comm); # $tag and $comm are optional
 
+=head2 MPI_Isend
+
+=for ref
+
+Non-blocking send of an ndarray.
+
+Returns a request object which can
+be checked for completion or waited on. Data at source and dest
+should be pre-allocated to have the same size and datatype.
+
+=for usage
+
+  # $tag and $comm are optional arguments.
+  $request = MPI_Isend($pdl, $dest_proc,$tag,$comm);
+  # $request is deallocated after it becomes undefined
+
+=for example
+
+  $r_send     = MPI_Isend($dest, ($rank+1)  % $population);
+  $r_receive  = MPI_Irecv($source, ($rank-1) % $population);
+  @status_list = MPI_Wait($r_receive); # block till communication complete
+  @status_list = MPI_Wait($r_send);
+  #	or
+  ($ret, @status_list) = MPI_Test($r_receive); # true if communication complete
+
+=head2 MPI_Irecv
+
+=for ref
+
+Non-blocking receive of an ndarray.
+
+Returns a request object which can
+be checked for completion or waited on. Data at source and dest
+should be pre-allocated to have the same size and datatype.
+
+=for usage
+
+  # $tag and $comm are optional arguments.
+  $request = MPI_Irecv($pdl, $dest_proc,$tag,$comm);
+  # $request is deallocated after it becomes undefined
+
+=for example
+
+  $r_send     = MPI_Isend($source, ($rank+1) 	% $population);
+  $r_receive  = MPI_Irecv($dest, ($rank-1)  % $population);
+  @status_list = MPI_Wait($r_receive); # block till communication complete
+  @status_list = MPI_Wait($r_send);
+  #	or
+  ($ret, @status_list) = MPI_Test($r_receive); # true if communication complete
+
+=head2 MPI_Test
+
+=for ref
+
+Non-blocking check on whether a previous non-blocking send/receive
+of an ndarray has finished yet.
+
+Returns a list where the first element is whether the request is
+finished, then a list that can be turned into a hash with
+L</status2hash>.
+
+=for usage
+
+  ($ret, @status_list) = MPI_Test($request);
+
+=head2 MPI_Wait
+
+=for ref
+
+Block on a previous non-blocking send/receive of an ndarray.
+
+Returns a list that can be turned into a hash with L</status2hash>.
+
+=for usage
+
+  @status_list = MPI_Wait($request);
+
 =head2 mpirun
 
 =for ref
@@ -294,46 +371,6 @@ sub status2hash {
 }
 
 =head1 PDL SPECIFIC MPI CALLS
-
-=head2 send_nonblocking / receive_nonblocking
-
-=for ref
-
-These PDL methods initiate communication and return before that
-communication is completed.  They return a request object which can
-be checked for completion or waited on.  Data at source and dest
-should be pre-allocated to have the same size and datatype.
-
-=for usage
-
-	# $tag and $comm are optional arguments.
-	$request = $pdl->send_nonblocking($dest_proc,$tag,$comm);
-	$request = $pdl->receive_nonblocking($dest_proc,$tag,$comm);
-	...
-	@status_list = MPI_Wait$request); # block till communication complete
-	#	or
-	($ret, @status_list) = MPI_Test($request); # true if communication complete
-	# $request is deallocated after it becomes undefined
-
-=for example
-
-	$r_send 	= $source->send_nonblocking(($rank+1) 	% $population);
-	$r_receive  = $dest->receive_nonblocking(($rank-1)  % $population);
-	@status_list = MPI_Wait($r_receive);
-	@status_list = MPI_Wait($r_send);
-
-=cut
-sub PDL::send_nonblocking
-{
-  my $pdl=shift;
-  MPI_Isend($pdl,@_);
-}
-
-sub PDL::receive_nonblocking
-{
-  my $pdl=shift;
-  MPI_Irecv($pdl,@_);
-}
 
 =head2 scatter
 
