@@ -1,14 +1,13 @@
 package PDL::Parallel::MPI;
 
+use strict;
+use warnings;
 require Exporter;
 require DynaLoader;
-use strict;
 use Carp;
-use vars qw($VERSION @ISA %EXPORT_TAGS @EXPORT_OK
-	    $errno $errstr $exceptions @EXPORT);
 
-@ISA = qw(Exporter DynaLoader);
-$VERSION = 0.02;
+our @ISA = qw(Exporter DynaLoader);
+our $VERSION = '0.02';
 __PACKAGE__->bootstrap;
 
 my %constants = qw(MPI_2COMPLEX            MPI_Datatype
@@ -76,16 +75,16 @@ my @funcs = qw(
   mpirun in_mpi status2hash
 );
 
-@EXPORT = (
+our @EXPORT_OK = our @EXPORT = (
   keys %constants,
   @funcs,
 );
 
-$exceptions = 1;
+our $exceptions = 1;
 # these will be set (regardless of the above setting) if an error occurs in
 # an MPI function.
-$errno = 0;
-$errstr = undef;
+our $errno = 0;
+our $errstr = undef;
 
 =head1 NAME
 
@@ -175,6 +174,27 @@ Optional communicator argument.
 =for usage
 
   $comm_size = MPI_Comm_size($comm);
+
+=head2 MPI_Bcast
+
+=for ref
+
+Copy the value at the root process to all of the
+other processes in the communicator.
+
+The root defaults to 0 if not
+specified and the communicator to MPI_COMM_WORLD.  NDarrays should
+be pre-allocated to be the same size and datatype on all processes.
+
+=for usage
+
+  MPI_Bcast($pdl,$root,$comm);  # $root and $comm optional
+
+=for example
+
+	# example
+	$a=$rank * ones(4);
+        MPI_Bcast($a, 3); # treat rank 3 as "root"
 
 =head2 mpirun
 
@@ -319,33 +339,6 @@ sub PDL::receive
 	MPI_Recv($pdl,$source,$tag)  if not  $_[3];
 }
 
-
-=head2 broadcast
-
-=for ref
-
-PDL method which copies the value at the root process to all of the
-other processes in the communicator.  The root defaults to 0 if not
-specified and the communicator to MPI_COMM_WORLD.  NDarrays should
-be pre-allocated to be the same size and datatype on all processes.
-
-=for usage
-
-	$pdl->broadcast($root,$comm);  # $root and $comm optional
-
-=for example
-
-	# example
-	$a=$rank * ones(4);
-	$a->broadcast(3);
-
-=cut
-
-sub PDL::broadcast
-{
-	my $pdl=shift;
-	MPI_Bcast($pdl,@_);
-}
 
 =head2 send_nonblocking / receive_nonblocking
 
