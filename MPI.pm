@@ -1,15 +1,102 @@
 package PDL::Parallel::MPI;
 
+require Exporter;
+require DynaLoader;
+use strict;
+use Carp;
+use vars qw($VERSION @ISA %EXPORT_TAGS @EXPORT_OK
+	    $errno $errstr $exceptions @EXPORT);
+
+@ISA = qw(Exporter DynaLoader);
+$VERSION = 0.02;
+__PACKAGE__->bootstrap;
+
+my %constants = qw(MPI_2COMPLEX            MPI_Datatype
+		   MPI_2DOUBLE_COMPLEX     MPI_Datatype
+		   MPI_2DOUBLE_PRECISION   MPI_Datatype
+		   MPI_2INT                MPI_Datatype
+		   MPI_2INTEGER            MPI_Datatype
+		   MPI_2REAL               MPI_Datatype
+		   MPI_COMPLEX             MPI_Datatype
+		   MPI_DATATYPE_NULL       MPI_Datatype
+		   MPI_DOUBLE              MPI_Datatype
+		   MPI_DOUBLE_COMPLEX      MPI_Datatype
+		   MPI_DOUBLE_INT          MPI_Datatype
+		   MPI_DOUBLE_PRECISION    MPI_Datatype
+		   MPI_FLOAT               MPI_Datatype
+		   MPI_FLOAT_INT           MPI_Datatype
+		   MPI_INT                 MPI_Datatype
+		   MPI_INTEGER             MPI_Datatype
+		   MPI_BYTE                MPI_Datatype
+		   MPI_CHAR                MPI_Datatype
+		   MPI_CHARACTER           MPI_Datatype
+		   MPI_LOGICAL             MPI_Datatype
+		   MPI_LONG                MPI_Datatype
+		   MPI_LONG_DOUBLE         MPI_Datatype
+		   MPI_LONG_DOUBLE_INT     MPI_Datatype
+		   MPI_LONG_INT            MPI_Datatype
+		   MPI_LONG_LONG_INT       MPI_Datatype
+		   MPI_REAL                MPI_Datatype
+		   MPI_SHORT               MPI_Datatype
+		   MPI_SHORT_INT           MPI_Datatype
+		   MPI_UNSIGNED            MPI_Datatype
+		   MPI_UNSIGNED_CHAR       MPI_Datatype
+		   MPI_UNSIGNED_LONG       MPI_Datatype
+		   MPI_UNSIGNED_SHORT      MPI_Datatype
+		   MPI_ANY_SOURCE          MPI_Status
+		   MPI_ANY_TAG             MPI_Status
+		   MPI_BAND                MPI_Op
+		   MPI_BOR                 MPI_Op
+		   MPI_BXOR                MPI_Op
+		   MPI_LAND                MPI_Op
+		   MPI_LOR                 MPI_Op
+		   MPI_LXOR                MPI_Op
+		   MPI_MAX                 MPI_Op
+		   MPI_MAXLOC              MPI_Op
+		   MPI_MIN                 MPI_Op
+		   MPI_MINLOC              MPI_Op
+		   MPI_OP_NULL             MPI_Op
+		   MPI_PROD                MPI_Op
+		   MPI_SUM                 MPI_Op
+		   MPI_COMM_NULL           MPI_Comm
+		   MPI_COMM_SELF           MPI_Comm
+		   MPI_COMM_WORLD          MPI_Comm
+		   MPI_CONGRUENT           undef
+		   MPI_IDENT               undef
+		   MPI_SIMILAR             undef
+		   MPI_UNEQUAL             undef
+		   MPI_VERSION             undef);
+
+my @funcs = qw(
+  MPI_Send MPI_Recv MPI_Barrier MPI_Bcast MPI_Comm_size
+  MPI_Comm_rank MPI_Wtime MPI_Wtick MPI_Init MPI_Finalize MPI_Initialized
+  MPI_Abort MPI_Reduce MPI_Allreduce MPI_Scatter MPI_Gather MPI_Sendrecv
+  MPI_Allgather MPI_Alltoall MPI_Scan MPI_Reduce_scatter
+  MPI_Isend MPI_Irecv MPI_Test MPI_Wait
+  mpirun in_mpi status2hash
+);
+
+@EXPORT = (
+  keys %constants,
+  @funcs,
+);
+
+$exceptions = 1;
+# these will be set (regardless of the above setting) if an error occurs in
+# an MPI function.
+$errno = 0;
+$errstr = undef;
+
 =head1 NAME
 
 PDL::Parallel::MPI - move PDL objects around parallel systems with the MPI library
 
 =head1 SYNOPSIS
 
+  # PDL method
   use PDL;
   use PDL::Parallel::MPI;
   mpirun(2);
-
   MPI_Init();
   $rank = MPI_Comm_rank();
   $a=$rank * ones(4);
@@ -18,16 +105,9 @@ PDL::Parallel::MPI - move PDL objects around parallel systems with the MPI libra
   print "my rank is $rank and \$a is $a\n";
   MPI_Finalize();
 
-=head1 MPI STANDARD CALLS
-
-Most of the functions from the MPI standard may be used
-from this module on PDL data only.
-This is a difference from the Parallel::MPI module.
-
   use PDL;
   use PDL::Parallel::MPI;
   mpirun(2);
-
   MPI_Init();
   $rank = MPI_Comm_rank();
   $pi = pdl(3.1);
@@ -40,7 +120,13 @@ This is a difference from the Parallel::MPI module.
   }
   MPI_Finalize();
 
-=head1 MPI GENERIC CALLS
+=head1 DESCRIPTION
+
+A PDL-specific binding for the Message Passing Interface (MPI).
+Functions from the MPI standard may be used from this module on PDL
+data only. This is a difference from the Parallel::MPI module.
+
+=head1 FUNCTIONS
 
 =head2 MPI_Init
 
@@ -69,33 +155,26 @@ Call this before your MPI program exits or you may get zombies.
 =for ref
 
 Returns an integer specifying who this process is.
-Starts at 0.  Optional communicator argument.
+
+Starts at 0.  Optional communicator argument, defaults to C<MPI_COMM_WORLD>.
 
 =for usage
 
-	$rank = MPI_Comm_rank($comm);  # comm is optional and defaults to MPI_COMM_WORLD
-
+  $rank = MPI_Comm_rank($comm);
 
 =head2 MPI_Comm_size
 
 =for ref
 
 Returns an integer specifying how many processes there are.
+
+Optional communicator argument, defaults to C<MPI_COMM_WORLD>.
+
 Optional communicator argument.
 
 =for usage
 
-	$comm_size = MPI_Comm_size($comm);  # comm is optional and defaults to MPI_COMM_WORLD
-
-=cut
-
-require Exporter;
-require DynaLoader;
-@ISA = qw(Exporter DynaLoader);
-use strict;
-use Carp;
-use vars qw($VERSION @ISA %EXPORT_TAGS @EXPORT_OK
-	    $errno $errstr $exceptions @EXPORT);
+  $comm_size = MPI_Comm_size($comm);
 
 =head2 mpirun
 
@@ -149,15 +228,29 @@ sub in_mpi {
   );
 }
 
-$VERSION = 0.02;
-bootstrap PDL::Parallel::MPI;
+=head2 status2hash
 
-$exceptions = 1;
+=for ref
 
-# these will be set (regardless of the above setting) if an error occurs in
-# an MPI function.
-$errno = 0;
-$errstr = undef;
+status2hash returns a hashref which contains the status of the passed-in
+status list, as returned by C<MPI_Recv>, C<MPI_Wait>, and all
+after the first retval of C<MPI_Test>.
+The fields are C<bytes>, C<source>, C<tag>, and C<error>.
+
+=for usage
+
+	print ${status2hash(@status_list)}{bytes};
+
+=cut
+
+sub status2hash {
+	return {
+		bytes => $_[0],
+		source => $_[1],
+		tag => $_[2],
+		error => $_[3],
+	}
+}
 
 =head1 PDL SPECIFIC MPI CALLS
 
@@ -307,30 +400,6 @@ sub PDL::Parallel::MPI::request::test
 {
 	my $self=shift;
 	return MPI_Test($$self);
-}
-
-=head2 status2hash
-
-=for ref
-
-status2hash returns a hashref which contains the status of the passed-in
-status list, as returned by C<MPI_Recv>, C<MPI_Wait>, and all
-after the first retval of C<MPI_Test>.
-The fields are C<bytes>, C<source>, C<tag>, and C<error>.
-
-=for usage
-
-	print ${status2hash(@status_list)}{bytes};
-
-=cut
-
-sub status2hash {
-	return {
-		bytes => $_[0],
-		source => $_[1],
-		tag => $_[2],
-		error => $_[3],
-	}
 }
 
 =head2 mpi_rotate
@@ -496,6 +565,8 @@ sub gather
 
 =head2 allgather
 
+=for ref
+
 C<allgather> does the same thing as C<gather> except that the result is placed
 on all processors rather than just the root.
 
@@ -506,12 +577,6 @@ on all processors rather than just the root.
           |     |a2          |     allgather      | a0 a1 a2 a3 |
                 |a3          |                    | a0 a1 a2 a3 |
                 +------------+                    +-------------+
-
-=for ref
-
-=for usage
-
-=for example
 
 =cut
 
@@ -552,7 +617,6 @@ sub allgather
 
 =for example
 
-
 	# example: assume comm_size is 4.
 	$a = $rank * sequence(4);
 	$b = $a->alltoall;
@@ -586,7 +650,6 @@ sub alltoall
 
 Allowed operations are:
 C<+ * max min & | ^ and or xor>.
-
 
 =for usage
 
@@ -687,7 +750,6 @@ sub allreduce
 Allowed operations are:
 C<+ * max min & | ^ and or xor>.
 
-
 =for usage
 
 	# usage  (also as PDL method; source is set)
@@ -712,14 +774,10 @@ sub scan
 	# XXX : add documentation about what ops are possible.
 	my ($op,%args,$source,$dest,$comm,$root);
 	%args=@_;
-
 	$op = $args{'op'} || '+';
-
 	$source = ref $args{'source'} ? $args{'source'} : croak;
-
 	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
 	else { $dest = main::zeroes($source->dims); }
-
 	if ($args{'comm'}) 	{ MPI_Scan($source,$dest,$op,$args{'comm'});}
 	else			{ MPI_Scan($source,$dest,$op);}
 	return $dest;
@@ -729,7 +787,9 @@ sub scan
 
 =for ref
 
-Does a reduce followed by a scatter.  A regular scatter distributes the data
+Does a reduce followed by a scatter.
+
+A regular scatter distributes the data
 evenly over all processes, but with reduce_and_scatter you get to specify the
 distribution (if you want; defaults to uniform).
 
@@ -743,7 +803,6 @@ distribution (if you want; defaults to uniform).
 		op     => $op,                      # defaults to '+'
 		comm   => $comm,                    # defaults to MPI_COMM_WORLD
 	);
-
 
 =for example
 
@@ -763,14 +822,12 @@ sub reduce_and_scatter
 	$op = $args{'op'} || '+';
 	$source = ref $args{'source'} ? $args{'source'} : croak;
 	$comm_size = $args{'comm'} ? MPI_Comm_size($args{'comm'}) : MPI_Comm_size();
-
 	$recv_count = (ref $args{'recv_count'} eq 'PDL') ? $args{'recv_count'} :
 		main::ones($comm_size) * $source->nelem / $comm_size;
 	# MPI requires an int[]
 	# on my machine int is the pdl long.
 	# if that's not the case on your machine, things will break.
 	$recv_count = main::long($recv_count);
-
 	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
 	else
 	{
@@ -779,7 +836,6 @@ sub reduce_and_scatter
 				$recv_count->at(MPI_Comm_rank())
 			);
 	}
-
 	if (MPI_Comm_rank() == 1) {
 		print "source=$source\ndest=$dest\nrecv_count=$recv_count\nop=$op\n";
 	}
@@ -837,87 +893,9 @@ sub PDL::gather
 	gather(source => $pdl, @_);
 }
 
-my %constants = qw(MPI_2COMPLEX            MPI_Datatype
-		   MPI_2DOUBLE_COMPLEX     MPI_Datatype
-		   MPI_2DOUBLE_PRECISION   MPI_Datatype
-		   MPI_2INT                MPI_Datatype
-		   MPI_2INTEGER            MPI_Datatype
-		   MPI_2REAL               MPI_Datatype
-		   MPI_COMPLEX             MPI_Datatype
-		   MPI_DATATYPE_NULL       MPI_Datatype
-		   MPI_DOUBLE              MPI_Datatype
-		   MPI_DOUBLE_COMPLEX      MPI_Datatype
-		   MPI_DOUBLE_INT          MPI_Datatype
-		   MPI_DOUBLE_PRECISION    MPI_Datatype
-		   MPI_FLOAT               MPI_Datatype
-		   MPI_FLOAT_INT           MPI_Datatype
-		   MPI_INT                 MPI_Datatype
-		   MPI_INTEGER             MPI_Datatype
-		   MPI_BYTE                MPI_Datatype
-		   MPI_CHAR                MPI_Datatype
-		   MPI_CHARACTER           MPI_Datatype
-		   MPI_LOGICAL             MPI_Datatype
-		   MPI_LONG                MPI_Datatype
-		   MPI_LONG_DOUBLE         MPI_Datatype
-		   MPI_LONG_DOUBLE_INT     MPI_Datatype
-		   MPI_LONG_INT            MPI_Datatype
-		   MPI_LONG_LONG_INT       MPI_Datatype
-		   MPI_REAL                MPI_Datatype
-		   MPI_SHORT               MPI_Datatype
-		   MPI_SHORT_INT           MPI_Datatype
-		   MPI_UNSIGNED            MPI_Datatype
-		   MPI_UNSIGNED_CHAR       MPI_Datatype
-		   MPI_UNSIGNED_LONG       MPI_Datatype
-		   MPI_UNSIGNED_SHORT      MPI_Datatype
-		   MPI_ANY_SOURCE          MPI_Status
-		   MPI_ANY_TAG             MPI_Status
-		   MPI_BAND                MPI_Op
-		   MPI_BOR                 MPI_Op
-		   MPI_BXOR                MPI_Op
-		   MPI_LAND                MPI_Op
-		   MPI_LOR                 MPI_Op
-		   MPI_LXOR                MPI_Op
-		   MPI_MAX                 MPI_Op
-		   MPI_MAXLOC              MPI_Op
-		   MPI_MIN                 MPI_Op
-		   MPI_MINLOC              MPI_Op
-		   MPI_OP_NULL             MPI_Op
-		   MPI_PROD                MPI_Op
-		   MPI_SUM                 MPI_Op
-		   MPI_COMM_NULL           MPI_Comm
-		   MPI_COMM_SELF           MPI_Comm
-		   MPI_COMM_WORLD          MPI_Comm
-		   MPI_CONGRUENT           undef
-		   MPI_IDENT               undef
-		   MPI_SIMILAR             undef
-		   MPI_UNEQUAL             undef
-		   MPI_VERSION             undef);
-
-my @funcs = qw(
-  MPI_Send MPI_Recv MPI_Barrier MPI_Bcast MPI_Comm_size
-  MPI_Comm_rank MPI_Wtime MPI_Wtick MPI_Init MPI_Finalize MPI_Initialized
-  MPI_Abort MPI_Reduce MPI_Allreduce MPI_Scatter MPI_Gather MPI_Sendrecv
-  MPI_Allgather MPI_Alltoall MPI_Scan MPI_Reduce_scatter
-  MPI_Isend MPI_Irecv MPI_Test MPI_Wait
-  mpirun in_mpi status2hash
-);
-
-@EXPORT = (
-  keys %constants,
-  @funcs,
-);
-
 1;
 
 __END__
-
-=head1 WARNINGS
-
-This module is still under development.
-Signifigant changes are expected.
-As things are I<expected> to break somehow or another,
-there is no warranty, and the author does not take
-responsibility for the damage/destruction of your data/computer/sanity.
 
 =head1 AUTHOR
 
