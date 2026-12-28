@@ -12,7 +12,8 @@ MPI_Init();
 my $rank = MPI_Comm_rank();
 my $a=float($rank * ones(2));
 print "rank = $rank".$a,"\n";
-$a->move( 1 => 0);
+MPI_Send($a,0,42)   if $rank == 1;
+MPI_Recv($a,1,42)   if $rank == 0;
 print "rank = $rank".$a,"\n";
 MPI_Finalize();
 

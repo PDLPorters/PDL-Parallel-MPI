@@ -12,11 +12,9 @@ MANIFEST.SKIP
 MPI.pm
 MPI.xs
 ppport.h
-t/00_synopsis.t
 t/02_mpi_test.t
 t/05_test_my_send.t
 t/06_mpi_int_send.t
-t/07_move_test.t
 t/08_broadcast.t
 t/09_scatter_test.t
 t/10_nonblocking.t

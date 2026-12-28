@@ -92,18 +92,6 @@ PDL::Parallel::MPI - move PDL objects around parallel systems with the MPI libra
 
 =head1 SYNOPSIS
 
-  # PDL method
-  use PDL;
-  use PDL::Parallel::MPI;
-  mpirun(2);
-  MPI_Init();
-  $rank = MPI_Comm_rank();
-  $a=$rank * ones(4);
-  print "my rank is $rank and \$a is $a\n";
-  $a->move( 1 => 0);
-  print "my rank is $rank and \$a is $a\n";
-  MPI_Finalize();
-
   use PDL;
   use PDL::Parallel::MPI;
   mpirun(2);
@@ -211,6 +199,9 @@ Send an ndarray to another "rank" (process).
 
 Receive an ndarray from another "rank" (process).
 
+The ndarray should be the allocated to be same size and datatype
+on both machines (this is not checked).
+
 =for usage
 
   MPI_Recv($pdl,$source_rank,$tag,$comm); # $tag and $comm are optional
@@ -292,41 +283,6 @@ sub status2hash {
 }
 
 =head1 PDL SPECIFIC MPI CALLS
-
-=head2 move
-
-=for ref
-
-C<move> is a PDL method.  It copies an ndarray from one processes onto
-another processes.  The first argument is the rank of the source
-processes, and the second argument is the rank of the receiving processes.
-The ndarray should be the allocated to be same size and datatype on both machines
-(this is not checked).  The method does nothing if executed on a process which
-is neither the source or the destination.  => may be used in place of "," for readability.
-
-=for usage
-
-	$pdl->move($source_processor , $dest_processor);
-
-=for example
-
-	# example
-	$a = $rank * ones(4);
-	$a->move( 0 => 1);
-
-=cut
-
-sub PDL::move
-{
-	# $pdl->move( 0 => 1 );
-	@_ == 3 or die "must call move method with two arguments\n";
-	my ($pdl,$source,$dest) = @_;
-	return if $source == $dest;
-	my $rank = MPI_Comm_rank();
-	#use tag 42
-	MPI_Send($pdl,$dest,42) 	if $rank == $source;
-	MPI_Recv($pdl,$source,42) 	if $rank == $dest;
-}
 
 =head2 send_nonblocking / receive_nonblocking
 

@@ -1,4 +1,3 @@
-
 use PDL;
 use PDL::Parallel::MPI;
 MPI_Init();
@@ -17,18 +16,18 @@ foreach $i (0 .. $nk-1)
 		$pdl = $rank * ones(  $test_sizes->at($k));
 		MPI_Barrier(MPI_COMM_WORLD);
 		$start = MPI_Wtime();
-		$pdl->move(1=>0);
+		MPI_Send($pdl,0,42)   if $rank == 1;
+		MPI_Recv($pdl,1,42)   if $rank == 0;
 		$finish = MPI_Wtime() - $start;
 		$dataset->slice("$i,$k") .= $finish;
 	}
 }
 
 $dataset->print_ascii if $rank == 0;
-$dataset->move(1=>0);
+MPI_Send($dataset,0,42)   if $rank == 1;
+MPI_Recv($dataset,1,42)   if $rank == 0;
 print "\n" if $rank == 0;
 $dataset->print_ascii if $rank == 0;
-
-
 
 MPI_Finalize();
 
