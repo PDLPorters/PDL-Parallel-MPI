@@ -5,6 +5,7 @@ use warnings;
 require Exporter;
 require DynaLoader;
 use Carp;
+use PDL::LiteF;
 
 our @ISA = qw(Exporter DynaLoader);
 our $VERSION = '0.02';
@@ -439,7 +440,7 @@ sub scatter
 	{
 		@dims =	$args{'dims'} ? (@{$args{'dims'}},0) : $source->dims;
 		pop @dims;
-		$dest=main::zeroes(@dims);
+		$dest=zeroes(@dims);
 	}
 
 	if ($args{'comm'}) 	{MPI_Scatter($source,$dest,$root_proc,$args{'comm'})}
@@ -495,7 +496,7 @@ sub gather
 	else {
 		if ($rank == $root_proc)
 		{
-			$dest = main::zeroes($source->dims,MPI_Comm_size());
+			$dest = zeroes($source->dims,MPI_Comm_size());
 		} else {
 			$dest = \0;
 		}
@@ -530,7 +531,7 @@ sub allgather
 	$source = (ref $args{'source'} eq 'PDL') ? $args{'source'} : croak;
 
 	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
-	else { $dest = main::zeroes($source->dims,MPI_Comm_size()); }
+	else { $dest = zeroes($source->dims,MPI_Comm_size()); }
 
 	if ($args{'comm'}) 	{MPI_Allgather($source,$dest,$args{'comm'})}
 	else 			{MPI_Allgather($source,$dest)}
@@ -573,7 +574,7 @@ sub alltoall
 	$source = (ref $args{'source'} eq 'PDL') ? $args{'source'} : croak;
 
 	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
-	else { $dest = main::zeroes($source->dims); }
+	else { $dest = zeroes($source->dims); }
 
 	if ($args{'comm'}) 	{MPI_Alltoall($source,$dest,$args{'comm'})}
 	else 			{MPI_Alltoall($source,$dest)}
@@ -626,7 +627,7 @@ sub reduce
 
 	if (MPI_Comm_rank() == $root) {
 		if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
-		else { $dest = main::zeroes($source->dims); }
+		else { $dest = zeroes($source->dims); }
 	} else {
 		$dest = \0;
 	}
@@ -672,7 +673,7 @@ sub allreduce
 	$source = ref $args{'source'} ? $args{'source'} : croak;
 
 	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
-	else { $dest = main::zeroes($source->dims); }
+	else { $dest = zeroes($source->dims); }
 
 	if ($args{'comm'}) 	{ MPI_Allreduce($source,$dest,$op,$args{'comm'});}
 	else			{ MPI_Allreduce($source,$dest,$op);}
@@ -720,7 +721,7 @@ sub scan
 	$op = $args{'op'} || '+';
 	$source = ref $args{'source'} ? $args{'source'} : croak;
 	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
-	else { $dest = main::zeroes($source->dims); }
+	else { $dest = zeroes($source->dims); }
 	if ($args{'comm'}) 	{ MPI_Scan($source,$dest,$op,$args{'comm'});}
 	else			{ MPI_Scan($source,$dest,$op);}
 	return $dest;
@@ -766,13 +767,13 @@ sub reduce_and_scatter
 	$source = ref $args{'source'} ? $args{'source'} : croak;
 	$comm_size = $args{'comm'} ? MPI_Comm_size($args{'comm'}) : MPI_Comm_size();
 	$recv_count = (ref $args{'recv_count'} eq 'PDL') ? $args{'recv_count'} :
-		main::ones($comm_size) * $source->nelem / $comm_size;
-	$recv_count = main::long($recv_count);
+		ones($comm_size) * $source->nelem / $comm_size;
+	$recv_count = long($recv_count);
 	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
 	else
 	{
 		$dest=
-			main::zeroes(
+			zeroes(
 				$recv_count->at(MPI_Comm_rank())
 			);
 	}
