@@ -41,6 +41,17 @@ WriteMakefile(
   NAME => 'PDL::Parallel::MPI',
   VERSION_FROM => 'MPI.pm',
   ABSTRACT_FROM => 'MPI.pm',
+  MIN_PERL_VERSION => '5.016',
+  CONFIGURE_REQUIRES => {
+    'PDL' => '2.106',
+  },
+  TEST_REQUIRES => {
+    'Test::More' => '0.88',
+    'Test::PDL' => '0.21',
+  },
+  PREREQ_PM => {
+    'PDL' => '2.106',
+  },
   LD => 'mpicc',
   CC => 'mpicc',
   LIBS => [$libs],
