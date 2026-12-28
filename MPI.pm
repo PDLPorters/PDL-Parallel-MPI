@@ -196,6 +196,18 @@ be pre-allocated to be the same size and datatype on all processes.
 	$a=$rank * ones(4);
         MPI_Bcast($a, 3); # treat rank 3 as "root"
 
+=head2 MPI_Send
+
+=for ref
+
+Send an ndarray to another "rank" (process).
+
+=for usage
+
+  MPI_Send($src_pdl,$dest_rank,$tag,$comm); # $tag and $comm are optional
+
+=cut
+
 =head2 mpirun
 
 =for ref
@@ -309,7 +321,7 @@ sub PDL::move
 	MPI_Recv($pdl,$source,42) 	if $rank == $dest;
 }
 
-=head2 send / receive
+=head2 receive
 
 =for ref
 
@@ -318,18 +330,9 @@ I really recommend using C<move> instead.
 
 =for usage
 
-	$pdl->send($dest,$tag,$comm);   # $tag and $comm are optional
 	$pdl->receive($source,$tag,$comm);  # ditto
 
 =cut
-
-sub PDL::send
-{
-	my ($pdl,$dest) = @_;
-	my $tag = $_[2] || 0;
-	MPI_Send($pdl,$dest,$tag,$_[3]) if $_[3];
-	MPI_Send($pdl,$dest,$tag)  if not  $_[3];
-}
 
 sub PDL::receive
 {
