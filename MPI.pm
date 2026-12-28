@@ -767,9 +767,6 @@ sub reduce_and_scatter
 	$comm_size = $args{'comm'} ? MPI_Comm_size($args{'comm'}) : MPI_Comm_size();
 	$recv_count = (ref $args{'recv_count'} eq 'PDL') ? $args{'recv_count'} :
 		main::ones($comm_size) * $source->nelem / $comm_size;
-	# MPI requires an int[]
-	# on my machine int is the pdl long.
-	# if that's not the case on your machine, things will break.
 	$recv_count = main::long($recv_count);
 	if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
 	else

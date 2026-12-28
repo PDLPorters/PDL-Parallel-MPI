@@ -309,16 +309,24 @@ CODE:
 
 void
 MPI_Reduce_scatter(pdl * source_pdl, pdl * dest_pdl, pdl * recv_count_pdl, char * op="+",  MPI_Comm comm=MPI_COMM_WORLD)
+PREINIT:
+  int *recvcounts = NULL, comm_size = 0;
 CODE:
-  if (recv_count_pdl->datatype != PDL_L) croak("recv_count must be of type PDL_L\n");
+  if (recv_count_pdl->datatype != PDL_L)
+    croak("recv_count must be of type PDL_L");
   PDL->barf_if_error(PDL->make_physical(source_pdl));
   PDL->barf_if_error(PDL->make_physical(dest_pdl));
   PDL->barf_if_error(PDL->make_physical(recv_count_pdl));
+  MPIpm_errhandler(aTHX_ "MPI_Comm_size",  MPI_Comm_size(comm,&comm_size));
+  if (recv_count_pdl->nvals < comm_size)
+    croak("recv_count needed at least %d elements but has %td",
+      comm_size, recv_count_pdl->nvals);
+  recvcounts = (PDL_Long *)recv_count_pdl->data; /* let compiler check */
   MPIpm_errhandler(aTHX_ "PDL::Parallel::MPI_Reduce_scatter",
     MPI_Reduce_scatter(
       source_pdl->data,
       dest_pdl->data,
-      recv_count_pdl->data,
+      recvcounts,
       pdl_mpi_typemap(aTHX_ source_pdl->datatype),
       opmap(aTHX_ op),
       comm));
