@@ -121,15 +121,24 @@ MPI_Op opmap(char * op)
 MPI_Datatype pdl_mpi_typemap(int pdl_datatype)
 {
   dTHX;
-  /*enum pdl_datatypes { PDL_B, PDL_S, PDL_US, PDL_L, PDL_F, PDL_D };*/
   switch (pdl_datatype)
   {
-    case PDL_B: return MPI_BYTE;
-    case PDL_S: return MPI_SHORT;
-    case PDL_US: return MPI_UNSIGNED_SHORT;
-    case PDL_L: return MPI_LONG;
-    case PDL_F: return MPI_FLOAT;
-    case PDL_D: return MPI_DOUBLE;
+    case PDL_SB:  return MPI_INT8_T;
+    case PDL_B:   return MPI_UINT8_T;
+    case PDL_S:   return MPI_INT16_T;
+    case PDL_US:  return MPI_UINT16_T;
+    case PDL_L:   return MPI_INT32_T;
+    case PDL_UL:  return MPI_UINT32_T;
+    case PDL_IND: croak("use of PDL_IND forbidden, use e.g. longlong"); break;
+    case PDL_LL:  return MPI_INT64_T;
+    case PDL_ULL: return MPI_UINT64_T;
+    case PDL_F:   return MPI_FLOAT;
+    case PDL_D:   return MPI_DOUBLE;
+    case PDL_LD:  return MPI_LONG_DOUBLE;
+    case PDL_CF:  return MPI_C_FLOAT_COMPLEX;
+    case PDL_CD:  return MPI_C_DOUBLE_COMPLEX;
+    case PDL_CLD: return MPI_C_LONG_DOUBLE_COMPLEX;
+    default: break;
   }
   croak("pdl_mpi_typemap problem, was given PDL dtype %d\n", pdl_datatype);
 }
