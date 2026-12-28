@@ -10,61 +10,52 @@ our @ISA = qw(Exporter DynaLoader);
 our $VERSION = '0.02';
 __PACKAGE__->bootstrap;
 
-my %constants = qw(MPI_2COMPLEX            MPI_Datatype
-		   MPI_2DOUBLE_COMPLEX     MPI_Datatype
-		   MPI_2DOUBLE_PRECISION   MPI_Datatype
-		   MPI_2INT                MPI_Datatype
-		   MPI_2INTEGER            MPI_Datatype
-		   MPI_2REAL               MPI_Datatype
-		   MPI_COMPLEX             MPI_Datatype
-		   MPI_DATATYPE_NULL       MPI_Datatype
-		   MPI_DOUBLE              MPI_Datatype
-		   MPI_DOUBLE_COMPLEX      MPI_Datatype
-		   MPI_DOUBLE_INT          MPI_Datatype
-		   MPI_DOUBLE_PRECISION    MPI_Datatype
-		   MPI_FLOAT               MPI_Datatype
-		   MPI_FLOAT_INT           MPI_Datatype
-		   MPI_INT                 MPI_Datatype
-		   MPI_INTEGER             MPI_Datatype
-		   MPI_BYTE                MPI_Datatype
-		   MPI_CHAR                MPI_Datatype
-		   MPI_CHARACTER           MPI_Datatype
-		   MPI_LOGICAL             MPI_Datatype
-		   MPI_LONG                MPI_Datatype
-		   MPI_LONG_DOUBLE         MPI_Datatype
-		   MPI_LONG_DOUBLE_INT     MPI_Datatype
-		   MPI_LONG_INT            MPI_Datatype
-		   MPI_LONG_LONG_INT       MPI_Datatype
-		   MPI_REAL                MPI_Datatype
-		   MPI_SHORT               MPI_Datatype
-		   MPI_SHORT_INT           MPI_Datatype
-		   MPI_UNSIGNED            MPI_Datatype
-		   MPI_UNSIGNED_CHAR       MPI_Datatype
-		   MPI_UNSIGNED_LONG       MPI_Datatype
-		   MPI_UNSIGNED_SHORT      MPI_Datatype
-		   MPI_ANY_SOURCE          MPI_Status
-		   MPI_ANY_TAG             MPI_Status
-		   MPI_BAND                MPI_Op
-		   MPI_BOR                 MPI_Op
-		   MPI_BXOR                MPI_Op
-		   MPI_LAND                MPI_Op
-		   MPI_LOR                 MPI_Op
-		   MPI_LXOR                MPI_Op
-		   MPI_MAX                 MPI_Op
-		   MPI_MAXLOC              MPI_Op
-		   MPI_MIN                 MPI_Op
-		   MPI_MINLOC              MPI_Op
-		   MPI_OP_NULL             MPI_Op
-		   MPI_PROD                MPI_Op
-		   MPI_SUM                 MPI_Op
-		   MPI_COMM_NULL           MPI_Comm
-		   MPI_COMM_SELF           MPI_Comm
-		   MPI_COMM_WORLD          MPI_Comm
-		   MPI_CONGRUENT           undef
-		   MPI_IDENT               undef
-		   MPI_SIMILAR             undef
-		   MPI_UNEQUAL             undef
-		   MPI_VERSION             undef);
+my %constants = qw(
+  MPI_2INT                MPI_Datatype
+  MPI_COMPLEX             MPI_Datatype
+  MPI_DATATYPE_NULL       MPI_Datatype
+  MPI_DOUBLE              MPI_Datatype
+  MPI_DOUBLE_INT          MPI_Datatype
+  MPI_FLOAT               MPI_Datatype
+  MPI_FLOAT_INT           MPI_Datatype
+  MPI_INT                 MPI_Datatype
+  MPI_BYTE                MPI_Datatype
+  MPI_CHAR                MPI_Datatype
+  MPI_LONG                MPI_Datatype
+  MPI_LONG_DOUBLE         MPI_Datatype
+  MPI_LONG_DOUBLE_INT     MPI_Datatype
+  MPI_LONG_INT            MPI_Datatype
+  MPI_LONG_LONG_INT       MPI_Datatype
+  MPI_SHORT               MPI_Datatype
+  MPI_SHORT_INT           MPI_Datatype
+  MPI_UNSIGNED            MPI_Datatype
+  MPI_UNSIGNED_CHAR       MPI_Datatype
+  MPI_UNSIGNED_LONG       MPI_Datatype
+  MPI_UNSIGNED_SHORT      MPI_Datatype
+  MPI_ANY_SOURCE          MPI_Status
+  MPI_ANY_TAG             MPI_Status
+  MPI_BAND                MPI_Op
+  MPI_BOR                 MPI_Op
+  MPI_BXOR                MPI_Op
+  MPI_LAND                MPI_Op
+  MPI_LOR                 MPI_Op
+  MPI_LXOR                MPI_Op
+  MPI_MAX                 MPI_Op
+  MPI_MAXLOC              MPI_Op
+  MPI_MIN                 MPI_Op
+  MPI_MINLOC              MPI_Op
+  MPI_OP_NULL             MPI_Op
+  MPI_PROD                MPI_Op
+  MPI_SUM                 MPI_Op
+  MPI_COMM_NULL           MPI_Comm
+  MPI_COMM_SELF           MPI_Comm
+  MPI_COMM_WORLD          MPI_Comm
+  MPI_CONGRUENT           undef
+  MPI_IDENT               undef
+  MPI_SIMILAR             undef
+  MPI_UNEQUAL             undef
+  MPI_VERSION             undef
+);
 
 my @funcs = qw(
   MPI_Send MPI_Recv MPI_Barrier MPI_Bcast MPI_Comm_size

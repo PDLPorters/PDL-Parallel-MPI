@@ -11,6 +11,7 @@
 - add in_mpi, document mpirun better
 - generate PDL::Doc data
 - MPI_I{send,recv} now return opaque request object, use MPI_{Wait,Test} on it
+- all Fortran-supporting types removed
 
 0.02 2002-05-23
 - first CPAN release
