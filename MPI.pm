@@ -776,9 +776,6 @@ sub reduce_and_scatter
 				$recv_count->at(MPI_Comm_rank())
 			);
 	}
-	if (MPI_Comm_rank() == 1) {
-		print "source=$source\ndest=$dest\nrecv_count=$recv_count\nop=$op\n";
-	}
 	if ($args{'comm'}) 	{ MPI_Reduce_scatter($source,$dest,$recv_count,$op,$args{'comm'});}
 	else			{ MPI_Reduce_scatter($source,$dest,$recv_count,$op);}
 	return $dest;
