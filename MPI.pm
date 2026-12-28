@@ -735,19 +735,18 @@ distribution (if you want; defaults to uniform).
 
 sub reduce_and_scatter {
   # XXX : add documentation about what ops are possible.
-  my ($op,%args,$source,$dest,$comm_size,$recv_count);
-  %args=@_;
-  $op = $args{'op'} || '+';
-  $source = ref $args{'source'} ? $args{'source'} : croak;
-  $comm_size = $args{'comm'} ? MPI_Comm_size($args{'comm'}) : MPI_Comm_size();
-  $recv_count = (ref $args{'recv_count'} eq 'PDL') ? $args{'recv_count'} :
+  my %args=@_;
+  my $source = ref $args{'source'} ? $args{'source'} : croak;
+  my $comm_size = $args{'comm'} ? MPI_Comm_size($args{'comm'}) : MPI_Comm_size();
+  my $recv_count = (ref $args{'recv_count'} eq 'PDL') ? $args{'recv_count'} :
     ones($comm_size) * $source->nelem / $comm_size;
   $recv_count = long($recv_count);
-  $dest = ref($args{'dest'}) eq 'PDL' ? $args{'dest'} :
+  my $dest = ref($args{'dest'}) eq 'PDL' ? $args{'dest'} :
     zeroes($recv_count->at(MPI_Comm_rank()));
-  if ($args{'comm'}) 	{ MPI_Reduce_scatter($source,$dest,$recv_count,$op,$args{'comm'});}
-  else			{ MPI_Reduce_scatter($source,$dest,$recv_count,$op);}
-  return $dest;
+  my @real_args = ($source, $dest, $recv_count, $args{op} ? $args{op} : '+');
+  push @real_args, $args{comm} if $args{comm};
+  MPI_Reduce_scatter(@real_args);
+  $dest;
 }
 
 sub PDL::reduce_and_scatter {
