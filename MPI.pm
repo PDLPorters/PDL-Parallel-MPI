@@ -430,16 +430,16 @@ or simply specify the dimensions of the destionation ndarray.
 sub scatter {
   my ($source, $root_proc, $dest,	@dims);
   my %args = @_;
-  $root_proc = $args{'root'} || 0;
-  $source = (ref $args{'source'} eq 'PDL' ? $args{'source'} : \0);
-  if (ref $args{'dest'} eq 'PDL') {$dest=$args{'dest'};}
+  $root_proc = $args{root} || 0;
+  $source = (ref $args{source} eq 'PDL' ? $args{source} : \0);
+  if (ref $args{dest} eq 'PDL') {$dest=$args{dest};}
   else
   {
-    @dims = $args{'dims'} ? (@{$args{'dims'}},0) : $source->dims;
+    @dims = $args{dims} ? (@{$args{dims}},0) : $source->dims;
     pop @dims;
     $dest=zeroes(@dims);
   }
-  if ($args{'comm'}) 	{MPI_Scatter($source,$dest,$root_proc,$args{'comm'})}
+  if ($args{comm}) 	{MPI_Scatter($source,$dest,$root_proc,$args{comm})}
   else 			{MPI_Scatter($source,$dest,$root_proc)}
   return $dest;
 }
@@ -484,9 +484,9 @@ sub gather {
   my ($source, $root_proc, $dest,	$rank);
   my %args = @_;
   $rank = MPI_Comm_rank();
-  $root_proc = $args{'root'} || 0;
-  $source = $args{'source'};
-  if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
+  $root_proc = $args{root} || 0;
+  $source = $args{source};
+  if (ref $args{dest} eq 'PDL') { $dest =$args{dest}; }
   else {
     if ($rank == $root_proc) {
             $dest = zeroes($source->dims,MPI_Comm_size());
@@ -494,7 +494,7 @@ sub gather {
             $dest = \0;
     }
   }
-  if ($args{'comm'}) {MPI_Gather($source,$dest,$root_proc,$args{'comm'})}
+  if ($args{comm}) {MPI_Gather($source,$dest,$root_proc,$args{comm})}
   else               {MPI_Gather($source,$dest,$root_proc)}
   return $dest;
 }
@@ -519,10 +519,10 @@ on all processors rather than just the root.
 sub allgather {
   my ($source, $dest);
   my %args = @_;
-  $source = (ref $args{'source'} eq 'PDL') ? $args{'source'} : croak;
-  if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
+  $source = (ref $args{source} eq 'PDL') ? $args{source} : croak;
+  if (ref $args{dest} eq 'PDL') { $dest =$args{dest}; }
   else { $dest = zeroes($source->dims,MPI_Comm_size()); }
-  if ($args{'comm'}) 	{MPI_Allgather($source,$dest,$args{'comm'})}
+  if ($args{comm}) 	{MPI_Allgather($source,$dest,$args{comm})}
   else 			{MPI_Allgather($source,$dest)}
   return $dest;
 }
@@ -559,10 +559,10 @@ sub allgather {
 sub alltoall {
   my ($source, $dest);
   my %args = @_;
-  $source = (ref $args{'source'} eq 'PDL') ? $args{'source'} : croak;
-  if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
+  $source = (ref $args{source} eq 'PDL') ? $args{source} : croak;
+  if (ref $args{dest} eq 'PDL') { $dest =$args{dest}; }
   else { $dest = zeroes($source->dims); }
-  if ($args{'comm'}) 	{MPI_Alltoall($source,$dest,$args{'comm'})}
+  if ($args{comm}) 	{MPI_Alltoall($source,$dest,$args{comm})}
   else 			{MPI_Alltoall($source,$dest)}
   return $dest;
 }
@@ -604,16 +604,16 @@ sub reduce {
   # XXX : add documentation about what ops are possible.
   my ($op,%args,$source,$dest,$comm,$root);
   %args=@_;
-  $op = $args{'op'} || '+';
-  $root = $args{'root'} || 0;
-  $source = ref $args{'source'} ? $args{'source'} : croak;
+  $op = $args{op} || '+';
+  $root = $args{root} || 0;
+  $source = ref $args{source} ? $args{source} : croak;
   if (MPI_Comm_rank() == $root) {
-    if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
+    if (ref $args{dest} eq 'PDL') { $dest =$args{dest}; }
     else { $dest = zeroes($source->dims); }
   } else {
     $dest = \0;
   }
-  if ($args{'comm'}) 	{ MPI_Reduce($source,$dest,$op,$root,$args{'comm'});}
+  if ($args{comm}) 	{ MPI_Reduce($source,$dest,$op,$root,$args{comm});}
   else			{ MPI_Reduce($source,$dest,$op,$root);}
   return $dest;
 }
@@ -647,11 +647,11 @@ sub allreduce {
   # XXX : add documentation about what ops are possible.
   my ($op,%args,$source,$dest,$comm,$root);
   %args=@_;
-  $op = $args{'op'} || '+';
-  $source = ref $args{'source'} ? $args{'source'} : croak;
-  if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
+  $op = $args{op} || '+';
+  $source = ref $args{source} ? $args{source} : croak;
+  if (ref $args{dest} eq 'PDL') { $dest =$args{dest}; }
   else { $dest = zeroes($source->dims); }
-  if ($args{'comm'}) 	{ MPI_Allreduce($source,$dest,$op,$args{'comm'});}
+  if ($args{comm}) 	{ MPI_Allreduce($source,$dest,$op,$args{comm});}
   else			{ MPI_Allreduce($source,$dest,$op);}
   return $dest;
 }
@@ -693,11 +693,11 @@ sub scan {
   # XXX : add documentation about what ops are possible.
   my ($op,%args,$source,$dest,$comm,$root);
   %args=@_;
-  $op = $args{'op'} || '+';
-  $source = ref $args{'source'} ? $args{'source'} : croak;
-  if (ref $args{'dest'} eq 'PDL') { $dest =$args{'dest'}; }
+  $op = $args{op} || '+';
+  $source = ref $args{source} ? $args{source} : croak;
+  if (ref $args{dest} eq 'PDL') { $dest =$args{dest}; }
   else { $dest = zeroes($source->dims); }
-  if ($args{'comm'}) 	{ MPI_Scan($source,$dest,$op,$args{'comm'});}
+  if ($args{comm}) 	{ MPI_Scan($source,$dest,$op,$args{comm});}
   else			{ MPI_Scan($source,$dest,$op);}
   $dest;
 }
@@ -736,12 +736,12 @@ distribution (if you want; defaults to uniform).
 sub reduce_and_scatter {
   # XXX : add documentation about what ops are possible.
   my %args=@_;
-  my $source = ref $args{'source'} ? $args{'source'} : croak;
-  my $comm_size = MPI_Comm_size($args{'comm'} ? $args{'comm'} : ());
-  my $recv_count = (ref $args{'recv_count'} eq 'PDL') ? $args{'recv_count'} :
+  my $source = ref $args{source} ? $args{source} : croak;
+  my $comm_size = MPI_Comm_size($args{comm} ? $args{comm} : ());
+  my $recv_count = (ref $args{recv_count} eq 'PDL') ? $args{recv_count} :
     ones($comm_size) * $source->nelem / $comm_size;
   $recv_count = long($recv_count);
-  my $dest = ref($args{'dest'}) eq 'PDL' ? $args{'dest'} :
+  my $dest = ref($args{dest}) eq 'PDL' ? $args{dest} :
     zeroes($recv_count->at(MPI_Comm_rank()));
   my @real_args = ($source, $dest, $recv_count, $args{op} ? $args{op} : '+');
   push @real_args, $args{comm} if $args{comm};
