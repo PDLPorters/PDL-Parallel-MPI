@@ -11,27 +11,47 @@ our $VERSION = '0.02';
 __PACKAGE__->bootstrap;
 
 my %constants = qw(
-  MPI_2INT                MPI_Datatype
-  MPI_COMPLEX             MPI_Datatype
-  MPI_DATATYPE_NULL       MPI_Datatype
-  MPI_DOUBLE              MPI_Datatype
-  MPI_DOUBLE_INT          MPI_Datatype
-  MPI_FLOAT               MPI_Datatype
-  MPI_FLOAT_INT           MPI_Datatype
-  MPI_INT                 MPI_Datatype
-  MPI_BYTE                MPI_Datatype
-  MPI_CHAR                MPI_Datatype
-  MPI_LONG                MPI_Datatype
-  MPI_LONG_DOUBLE         MPI_Datatype
-  MPI_LONG_DOUBLE_INT     MPI_Datatype
-  MPI_LONG_INT            MPI_Datatype
-  MPI_LONG_LONG_INT       MPI_Datatype
-  MPI_SHORT               MPI_Datatype
-  MPI_SHORT_INT           MPI_Datatype
-  MPI_UNSIGNED            MPI_Datatype
-  MPI_UNSIGNED_CHAR       MPI_Datatype
-  MPI_UNSIGNED_LONG       MPI_Datatype
-  MPI_UNSIGNED_SHORT      MPI_Datatype
+  MPI_2INT                   MPI_Datatype
+  MPI_AINT                   MPI_Datatype
+  MPI_BYTE                   MPI_Datatype
+  MPI_C_BOOL                 MPI_Datatype
+  MPI_C_COMPLEX              MPI_Datatype
+  MPI_C_DOUBLE_COMPLEX       MPI_Datatype
+  MPI_C_FLOAT_COMPLEX        MPI_Datatype
+  MPI_C_LONG_DOUBLE_COMPLEX  MPI_Datatype
+  MPI_CHAR                   MPI_Datatype
+  MPI_COUNT                  MPI_Datatype
+  MPI_DATATYPE_NULL          MPI_Datatype
+  MPI_DOUBLE                 MPI_Datatype
+  MPI_DOUBLE_INT             MPI_Datatype
+  MPI_FLOAT                  MPI_Datatype
+  MPI_FLOAT_INT              MPI_Datatype
+  MPI_INT                    MPI_Datatype
+  MPI_INT16_T                MPI_Datatype
+  MPI_INT32_T                MPI_Datatype
+  MPI_INT64_T                MPI_Datatype
+  MPI_INT8_T                 MPI_Datatype
+  MPI_LONG                   MPI_Datatype
+  MPI_LONG_DOUBLE            MPI_Datatype
+  MPI_LONG_DOUBLE_INT        MPI_Datatype
+  MPI_LONG_INT               MPI_Datatype
+  MPI_LONG_LONG              MPI_Datatype
+  MPI_LONG_LONG_INT          MPI_Datatype
+  MPI_OFFSET                 MPI_Datatype
+  MPI_PACKED                 MPI_Datatype
+  MPI_SHORT                  MPI_Datatype
+  MPI_SHORT_INT              MPI_Datatype
+  MPI_SIGNED_CHAR            MPI_Datatype
+  MPI_UINT16_T               MPI_Datatype
+  MPI_UINT32_T               MPI_Datatype
+  MPI_UINT64_T               MPI_Datatype
+  MPI_UINT8_T                MPI_Datatype
+  MPI_UNSIGNED               MPI_Datatype
+  MPI_UNSIGNED_CHAR          MPI_Datatype
+  MPI_UNSIGNED_LONG          MPI_Datatype
+  MPI_UNSIGNED_LONG_LONG     MPI_Datatype
+  MPI_UNSIGNED_SHORT         MPI_Datatype
+  MPI_WCHAR                  MPI_Datatype
   MPI_ANY_SOURCE          MPI_Status
   MPI_ANY_TAG             MPI_Status
   MPI_BAND                MPI_Op
